@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export interface QuickTourStep {
   id: string;
@@ -20,10 +21,7 @@ export function HomeQuickTour({ steps, open, onFinish }: HomeQuickTourProps) {
   const activeStep = steps[currentIdx];
 
   useEffect(() => {
-    if (!open || !activeStep?.target) {
-      setBox(null);
-      return;
-    }
+    if (!open || !activeStep?.target) return;
 
     activeStep.target.scrollIntoView({ behavior: "smooth", block: "center" });
 
@@ -43,7 +41,7 @@ export function HomeQuickTour({ steps, open, onFinish }: HomeQuickTourProps) {
     };
   }, [open, activeStep]);
 
-  if (!open || !activeStep || !box) return null;
+  if (!open || !activeStep?.target || !box) return null;
 
   const showTooltipBelow = box.top < window.innerHeight * 0.55;
 
@@ -61,7 +59,7 @@ export function HomeQuickTour({ steps, open, onFinish }: HomeQuickTourProps) {
     onFinish();
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50">
       <div onClick={handleSkip} className="fixed inset-0 bg-neutral-dark/65" />
 
@@ -112,6 +110,7 @@ export function HomeQuickTour({ steps, open, onFinish }: HomeQuickTourProps) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

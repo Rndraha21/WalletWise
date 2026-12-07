@@ -192,21 +192,24 @@ export function WalletDetailPage() {
         : "Nomor akun";
 
   return (
-    <div className="h-auto bg-bg space-y-4">
+    <div className="min-h-screen bg-bg space-y-4">
       <PageBackHeader
         title="Detail Dompet"
         onBack={() => navigate(-1)}
         rightAction={
-          wallet && !isEditing ? (
-            <button
-              type="button"
-              onClick={startEditing}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary"
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Edit
-            </button>
-          ) : undefined
+          <button
+            type="button"
+            onClick={startEditing}
+            disabled={!wallet || isEditing}
+            aria-hidden={!wallet || isEditing}
+            tabIndex={!wallet || isEditing ? -1 : 0}
+            className={`inline-flex items-center gap-1.5 rounded-xl bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary ${
+              !wallet || isEditing ? "invisible" : ""
+            }`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            Edit
+          </button>
         }
       />
 

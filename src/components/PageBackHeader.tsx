@@ -16,9 +16,9 @@ export function PageBackHeader({
 }: PageBackHeaderProps) {
   return (
     <header
-      className={`sticky top-[env(safe-area-inset-top)] z-40 -mx-4 -mt-4 bg-bg/95 border-b border-border/60 ${className}`}
+      className={`sticky top-0 z-40 -mx-4 -mt-4 bg-bg border-b border-border/60 pt-[env(safe-area-inset-top)] ${className}`}
     >
-      <div className="mx-auto max-w-md px-4 h-14 flex items-center justify-between gap-3">
+      <div className="mx-auto max-w-md px-4 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center min-w-0">
           <button
             type="button"

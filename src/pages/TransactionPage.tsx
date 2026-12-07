@@ -21,13 +21,14 @@ import {
   type DayGroup,
 } from "../section/transactions/DailyTransactionsList";
 import { PageBackHeader } from "../components/PageBackHeader";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 interface TransactionsPageProps {
   profile?: UserProfile;
 }
 
 export function TransactionsPage({ profile }: TransactionsPageProps) {
+  const { pathname } = useLocation();
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     getCachedTransactions(),
   );
@@ -39,6 +40,8 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (pathname !== "/transactions") return;
+
     let active = true;
 
     getAllTransactions()
@@ -52,7 +55,7 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   const cashflowTransactions = useMemo(() => {
     return transactions.filter((t) => !isWalletTransferMovement(t));

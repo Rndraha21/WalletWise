@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { BalanceCardSection } from "../section/home/BalanceCard";
 import { HeaderSection } from "../section/home/Header";
@@ -31,6 +32,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
+  const { pathname } = useLocation();
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     getCachedTransactions(),
   );
@@ -48,6 +50,8 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (pathname !== "/") return;
+
     let active = true;
 
     Promise.all([getAllTransactions(), getWalletsWithSummary()])
@@ -73,7 +77,7 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   // Konfigurasi Quick Tour
   useEffect(() => {
@@ -104,24 +108,24 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
       },
       ...(addButtonEl
         ? [
-          {
-            id: "add",
-            title: "Tambah Transaksi Baru",
-            description:
-              "Tekan tombol utama ini tiap kali ada pemasukan atau pengeluaran.",
-            target: addButtonEl,
-          },
-        ]
+            {
+              id: "add",
+              title: "Tambah Transaksi Baru",
+              description:
+                "Tekan tombol utama ini tiap kali ada pemasukan atau pengeluaran.",
+              target: addButtonEl,
+            },
+          ]
         : []),
       ...(navBarEl
         ? [
-          {
-            id: "nav",
-            title: "Menu Navigasi Bawah",
-            description: "Klik navigasi di bawah buat pindah halaman.",
-            target: navBarEl,
-          },
-        ]
+            {
+              id: "nav",
+              title: "Menu Navigasi Bawah",
+              description: "Klik navigasi di bawah buat pindah halaman.",
+              target: navBarEl,
+            },
+          ]
         : []),
     ].filter((item) => item.target !== null);
 
@@ -136,7 +140,10 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
     [transactions],
   );
   const cashflowTransactions = useMemo(
-    () => recentTransactions.filter((transaction) => !isDebtDisbursementMovement(transaction)),
+    () =>
+      recentTransactions.filter(
+        (transaction) => !isDebtDisbursementMovement(transaction),
+      ),
     [recentTransactions],
   );
 
@@ -167,10 +174,7 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
       </div>
 
       {/* Recent Transactions */}
-      <RecentTransactionsSection
-        transactions={recentTransactions}
-        limit={5}
-      />
+      <RecentTransactionsSection transactions={recentTransactions} limit={5} />
 
       {/* Quick Tour */}
       <HomeQuickTour
