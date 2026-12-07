@@ -148,7 +148,7 @@ export function MobileLayout() {
                   return (
                     <div className="flex flex-col items-center justify-center gap-0.5">
                       <div
-                        className={`w-9 py-1 flex justify-center ${isActive ? "bg-primary/20 rounded-2xl" : ""}`}
+                        className={`px-4 py-1 flex justify-center ${isActive ? "bg-primary/20 rounded-2xl" : ""}`}
                       >
                         <ActiveIcon className="w-6 h-6" />
                       </div>
