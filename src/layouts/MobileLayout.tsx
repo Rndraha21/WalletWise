@@ -1,4 +1,4 @@
-import { useRef, type ComponentType, type SVGProps } from "react";
+import { useRef, useState, type ComponentType, type SVGProps } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   HomeIcon as HomeOutline,
@@ -66,7 +66,9 @@ const MIN_SWIPE_DISTANCE = 64;
 
 function shouldIgnoreSwipe(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return true;
+  const isSwipeAllowed = target.closest("[data-swipe-allow]");
   if (
+    !isSwipeAllowed &&
     target.closest(
       "a, button, input, textarea, select, [role='button'], [data-swipe-ignore]",
     )
@@ -95,13 +97,24 @@ export function MobileLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const keyboardOpen = useKeyboardOpen();
-  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swipeStart = useRef<{
+    x: number;
+    y: number;
+    startedOnSwipeAllowed: boolean;
+  } | null>(null);
+  const pendingSwipe = useRef<{ route: string; direction: -1 | 1 } | null>(
+    null,
+  );
+  const suppressClickUntil = useRef(0);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+  const [animateSwipe, setAnimateSwipe] = useState(false);
 
   const isAddRoute = pathname.startsWith("/add");
   const isReceiptRoute = pathname.startsWith("/receipt");
   const isDetailRoute = pathname.startsWith("/detail");
   const isAddWalletRoute = pathname.startsWith("/add-wallet");
-  const isDebtFormRoute = pathname === "/debts/new";
+  const isDebtFormRoute =
+    pathname === "/debts/new" || /^\/debts\/[^/]+\/edit$/.test(pathname);
   const hideBottomBar =
     isAddRoute ||
     keyboardOpen ||
@@ -121,13 +134,23 @@ export function MobileLayout() {
     }
 
     const touch = event.touches[0];
-    swipeStart.current = { x: touch.clientX, y: touch.clientY };
+    swipeStart.current = {
+      x: touch.clientX,
+      y: touch.clientY,
+      startedOnSwipeAllowed:
+        event.target instanceof Element &&
+        event.target.closest("[data-swipe-allow]") !== null,
+    };
   }
 
   function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
     const start = swipeStart.current;
     swipeStart.current = null;
-    if (!start || event.changedTouches.length !== 1) return;
+    if (!start || event.changedTouches.length !== 1) {
+      setAnimateSwipe(true);
+      setSwipeOffset(0);
+      return;
+    }
 
     const touch = event.changedTouches[0];
     const deltaX = touch.clientX - start.x;
@@ -136,27 +159,105 @@ export function MobileLayout() {
       Math.abs(deltaX) < MIN_SWIPE_DISTANCE ||
       Math.abs(deltaX) < Math.abs(deltaY) * 1.25
     ) {
+      setAnimateSwipe(true);
+      setSwipeOffset(0);
       return;
     }
 
     const currentIndex = swipeRoutes.indexOf(pathname);
-    const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+    const direction = deltaX < 0 ? -1 : 1;
+    const nextIndex = currentIndex - direction;
     const nextRoute = swipeRoutes[nextIndex];
-    if (nextRoute) navigate(nextRoute, { replace: true });
+    if (!nextRoute) {
+      setAnimateSwipe(true);
+      setSwipeOffset(0);
+      return;
+    }
+
+    if (start.startedOnSwipeAllowed) {
+      suppressClickUntil.current = Date.now() + 500;
+    }
+    pendingSwipe.current = { route: nextRoute, direction };
+    setAnimateSwipe(true);
+    setSwipeOffset(direction * window.innerWidth);
+  }
+
+  function handleClickCapture(event: React.MouseEvent<HTMLElement>) {
+    if (
+      Date.now() > suppressClickUntil.current ||
+      !(event.target instanceof Element) ||
+      !event.target.closest("[data-swipe-allow]")
+    ) {
+      return;
+    }
+    suppressClickUntil.current = 0;
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function handleTouchMove(event: React.TouchEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    if (!start || event.touches.length !== 1) return;
+
+    const touch = event.touches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+      setSwipeOffset(
+        Math.max(-window.innerWidth, Math.min(window.innerWidth, deltaX)),
+      );
+    }
+  }
+
+  function handleSwipeTransitionEnd(
+    event: React.TransitionEvent<HTMLDivElement>,
+  ) {
+    if (event.propertyName !== "transform") return;
+
+    const pending = pendingSwipe.current;
+    if (pending) {
+      pendingSwipe.current = null;
+      setAnimateSwipe(false);
+      setSwipeOffset(-pending.direction * window.innerWidth);
+      navigate(pending.route, { replace: true });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setAnimateSwipe(true);
+          setSwipeOffset(0);
+        });
+      });
+      return;
+    }
+
+    setAnimateSwipe(false);
   }
 
   return (
     <div className="min-h-dvh flex flex-col bg-bg">
       <BackButtonHandler />
       <main
-        className="flex-1 pb-24 px-4 pt-4"
+        className="flex-1 overflow-x-clip pb-24 px-4 pt-4"
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onClickCapture={handleClickCapture}
         onTouchCancel={() => {
           swipeStart.current = null;
+          setAnimateSwipe(true);
+          setSwipeOffset(0);
         }}
       >
-        <Outlet />
+        <div
+          onTransitionEnd={handleSwipeTransitionEnd}
+          style={{
+            transform: `translateX(${swipeOffset}px)`,
+            transition: animateSwipe
+              ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)"
+              : "none",
+          }}
+        >
+          <Outlet />
+        </div>
       </main>
       {!hideBottomBar && (
         <nav

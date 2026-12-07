@@ -17,6 +17,17 @@ import { WalletTransactionsList } from "../section/wallets/WalletTransactionsLis
 import { exportTransactionsToPdf } from "../utils/exportTransactionsPdf";
 import { isDebtDisbursementMovement } from "../utils/transactionFormat";
 
+const SELECTED_WALLET_STORAGE_KEY = "walletwise_selected_wallet_v1";
+
+function readSelectedWalletId(): string {
+  try {
+    return localStorage.getItem(SELECTED_WALLET_STORAGE_KEY) ?? "";
+  } catch (err) {
+    console.error("Gagal memuat dompet terakhir:", err);
+    return "";
+  }
+}
+
 export function WalletsPage() {
   const navigate = useNavigate();
   const [wallets, setWallets] = useState<WalletSummaryItem[]>([]);
@@ -34,8 +45,25 @@ export function WalletsPage() {
         if (!active) return;
         setWallets(walletList);
         setTransactions(txList);
-        if (walletList.length > 0) {
-          setSelectedWalletId((prev) => prev || walletList[0].id);
+        const savedWalletId = readSelectedWalletId();
+        const nextSelectedWalletId = walletList.some(
+          (wallet) => wallet.id === savedWalletId,
+        )
+          ? savedWalletId
+          : (walletList[0]?.id ?? "");
+        setSelectedWalletId(nextSelectedWalletId);
+
+        try {
+          if (nextSelectedWalletId) {
+            localStorage.setItem(
+              SELECTED_WALLET_STORAGE_KEY,
+              nextSelectedWalletId,
+            );
+          } else {
+            localStorage.removeItem(SELECTED_WALLET_STORAGE_KEY);
+          }
+        } catch (err) {
+          console.error("Gagal menyimpan dompet terakhir:", err);
         }
       })
       .catch((err) => console.error("Gagal memuat data dompet:", err))
@@ -47,6 +75,15 @@ export function WalletsPage() {
       active = false;
     };
   }, []);
+
+  function handleSelectWallet(walletId: string) {
+    setSelectedWalletId(walletId);
+    try {
+      localStorage.setItem(SELECTED_WALLET_STORAGE_KEY, walletId);
+    } catch (err) {
+      console.error("Gagal menyimpan dompet terakhir:", err);
+    }
+  }
 
   const selectedWallet = useMemo(
     () => wallets.find((w) => w.id === selectedWalletId) ?? wallets[0] ?? null,
@@ -111,7 +148,7 @@ export function WalletsPage() {
           <WalletCardsCarousel
             wallets={wallets}
             selectedWalletId={selectedWallet?.id ?? ""}
-            onSelectWallet={setSelectedWalletId}
+            onSelectWallet={handleSelectWallet}
             onAddWallet={() => navigate("/add-wallet")}
             onDetailClick={(w) => navigate(`/detail/${w.id}`)}
           />

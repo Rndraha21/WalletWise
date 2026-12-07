@@ -371,6 +371,167 @@ export async function createDebt(
   });
 }
 
+export async function updateDebtRecords(
+  debt: Debt,
+  installments: DebtInstallment[],
+  fees: DebtFee[],
+  cashflowTransactions: Transaction[],
+): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    const previousValues = {
+      debts: localStorage.getItem(DEBTS_FALLBACK_KEY),
+      installments: localStorage.getItem(DEBT_INSTALLMENTS_FALLBACK_KEY),
+      fees: localStorage.getItem(DEBT_FEES_FALLBACK_KEY),
+      transactions: localStorage.getItem(TRANSACTIONS_FALLBACK_KEY),
+    };
+
+    try {
+      const debts = JSON.parse(previousValues.debts || "[]") as Debt[];
+      const currentInstallments = JSON.parse(
+        previousValues.installments || "[]",
+      ) as DebtInstallment[];
+      const currentFees = JSON.parse(previousValues.fees || "[]") as DebtFee[];
+      const currentTransactions = JSON.parse(
+        previousValues.transactions || "[]",
+      ) as Transaction[];
+      const isReplaceableCashflow = (transaction: Transaction) =>
+        transaction.debtId === debt.id &&
+        (transaction.debtMovementType === "disbursement" ||
+          transaction.debtMovementType === "origination_fee");
+
+      localStorage.setItem(
+        DEBTS_FALLBACK_KEY,
+        JSON.stringify(debts.map((item) => (item.id === debt.id ? debt : item))),
+      );
+      localStorage.setItem(
+        DEBT_INSTALLMENTS_FALLBACK_KEY,
+        JSON.stringify([
+          ...currentInstallments.filter((item) => item.debtId !== debt.id),
+          ...installments,
+        ]),
+      );
+      localStorage.setItem(
+        DEBT_FEES_FALLBACK_KEY,
+        JSON.stringify([
+          ...currentFees.filter((item) => item.debtId !== debt.id),
+          ...fees,
+        ]),
+      );
+      localStorage.setItem(
+        TRANSACTIONS_FALLBACK_KEY,
+        JSON.stringify([
+          ...currentTransactions.filter(
+            (item) => !isReplaceableCashflow(item),
+          ),
+          ...cashflowTransactions,
+        ]),
+      );
+    } catch (error) {
+      for (const [key, previous] of [
+        [DEBTS_FALLBACK_KEY, previousValues.debts],
+        [DEBT_INSTALLMENTS_FALLBACK_KEY, previousValues.installments],
+        [DEBT_FEES_FALLBACK_KEY, previousValues.fees],
+        [TRANSACTIONS_FALLBACK_KEY, previousValues.transactions],
+      ] as const) {
+        try {
+          if (previous === null) localStorage.removeItem(key);
+          else localStorage.setItem(key, previous);
+        } catch (restoreError) {
+          console.error("Gagal memulihkan data utang:", restoreError);
+        }
+      }
+      throw error;
+    }
+    return;
+  }
+
+  await runTx(db, (tx) => {
+    tx.executeSql(
+      `UPDATE debts
+       SET title = ?, description = ?, lender = ?, amount = ?, dueDate = ?, penaltyPolicy = ?
+       WHERE id = ?`,
+      [
+        debt.title,
+        debt.description,
+        debt.lender,
+        debt.amount,
+        debt.dueDate,
+        debt.penaltyPolicy ? JSON.stringify(debt.penaltyPolicy) : null,
+        debt.id,
+      ],
+      undefined,
+      (_, err) => {
+        console.error("Gagal memperbarui utang:", err);
+        return false;
+      },
+    );
+    tx.executeSql(
+      "DELETE FROM debt_installments WHERE debtId = ?",
+      [debt.id],
+      undefined,
+      (_, err) => {
+        console.error("Gagal memperbarui jadwal cicilan:", err);
+        return false;
+      },
+    );
+    tx.executeSql(
+      "DELETE FROM debt_fees WHERE debtId = ?",
+      [debt.id],
+      undefined,
+      (_, err) => {
+        console.error("Gagal memperbarui biaya utang:", err);
+        return false;
+      },
+    );
+    tx.executeSql(
+      `DELETE FROM transaction_items
+       WHERE transactionId IN (
+         SELECT id FROM transactions
+         WHERE debtId = ? AND debtMovementType IN ('disbursement', 'origination_fee')
+       )`,
+      [debt.id],
+      undefined,
+      (_, err) => {
+        console.error("Gagal memperbarui item transaksi utang:", err);
+        return false;
+      },
+    );
+    tx.executeSql(
+      "DELETE FROM transactions WHERE debtId = ? AND debtMovementType IN ('disbursement', 'origination_fee')",
+      [debt.id],
+      undefined,
+      (_, err) => {
+        console.error("Gagal memperbarui transaksi pencairan utang:", err);
+        return false;
+      },
+    );
+
+    for (const installment of installments) {
+      tx.executeSql(
+        `INSERT INTO debt_installments (id, debtId, sequence, dueDate, amount)
+         VALUES (?, ?, ?, ?, ?)`,
+        [
+          installment.id,
+          installment.debtId,
+          installment.sequence,
+          installment.dueDate,
+          installment.amount,
+        ],
+        undefined,
+        (_, err) => {
+          console.error("Gagal menyimpan jadwal cicilan:", err);
+          return false;
+        },
+      );
+    }
+    fees.forEach((fee) => queueDebtFeeInsert(tx, fee));
+    cashflowTransactions.forEach((transaction) =>
+      queueTransactionInsert(tx, transaction),
+    );
+  });
+}
+
 export async function insertDebtFees(fees: DebtFee[]): Promise<void> {
   if (fees.length === 0) return;
   const db = await getDb();

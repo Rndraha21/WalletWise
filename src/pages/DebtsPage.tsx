@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
+  Pencil,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -689,7 +690,7 @@ export function DebtsPage() {
                     key={value}
                     type="button"
                     onClick={() => setFilter(value)}
-                    className={`rounded-md px-2 py-1 text-[12px] font-semibold transition-colors ${
+                    className={`rounded-md px-2 py-1 text-sm font-semibold transition-colors ${
                       filter === value
                         ? "bg-primary text-white"
                         : "text-neutral-muted"
@@ -738,18 +739,8 @@ export function DebtsPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-neutral-dark">
-                          {debt.title}
-                        </h3>
-                        {debt.lender && (
-                          <p className="mt-0.5 text-[10px] text-neutral-muted">
-                            Pemberi pinjaman: {debt.lender}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
                         <span
-                          className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${
+                          className={`shrink-0 rounded-full px-2 py-1 inline-block mb-2 text-[10px] font-semibold ${
                             isPaid
                               ? "bg-primary/10 text-primary"
                               : isOverdue
@@ -763,6 +754,28 @@ export function DebtsPage() {
                               ? "Jatuh tempo"
                               : "Belum lunas"}
                         </span>
+                        <h3 className="truncate text-sm font-bold text-neutral-dark">
+                          {debt.title}
+                        </h3>
+                        {debt.lender && (
+                          <p className="mt-0.5 text-[10px] text-neutral-muted">
+                            Pemberi pinjaman: {debt.lender}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={`Edit utang ${debt.title}`}
+                          title="Edit utang"
+                          disabled={
+                            deletingDebt || savingRepayment || savingFee
+                          }
+                          onClick={() => navigate(`/debts/${debt.id}/edit`)}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           aria-label={`Hapus utang ${debt.title}`}
@@ -791,59 +804,59 @@ export function DebtsPage() {
 
                     <div className="grid grid-cols-2 gap-2 rounded-xl bg-bg p-3">
                       <div>
-                        <p className="text-[9px] text-neutral-muted">
+                        <p className="text-[12px] text-neutral-muted">
                           Pokok pinjaman
                         </p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.amount)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-neutral-muted">
+                        <p className="text-[12px] text-neutral-muted">
                           Dana bersih
                         </p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.netDisbursement)}
                         </p>
                       </div>
                       {debt.initialObligation > debt.amount && (
                         <div>
-                          <p className="text-[9px] text-neutral-muted">
+                          <p className="text-[12px] text-neutral-muted">
                             Total jadwal
                           </p>
-                          <p className="mt-0.5 text-[10px] font-semibold text-neutral-dark tabular-nums">
+                          <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
                             {formatRupiah(debt.initialObligation)}
                           </p>
                         </div>
                       )}
                       <div>
-                        <p className="text-[9px] text-neutral-muted">
+                        <p className="text-[12px] text-neutral-muted">
                           Denda dikonfirmasi
                         </p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.lateFees)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-neutral-muted">
+                        <p className="text-[12px] text-neutral-muted">
                           Sudah dibayar
                         </p>
-                        <p className="mt-0.5 text-[10px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.paidAmount)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-neutral-muted">
+                        <p className="text-[12px] text-neutral-muted">
                           Sisa kewajiban
                         </p>
-                        <p className="mt-0.5 text-[10px] font-bold text-primary tabular-nums">
+                        <p className="mt-0.5 text-[11px] font-bold text-primary tabular-nums">
                           {formatRupiah(debt.remaining)}
                         </p>
                       </div>
                     </div>
 
                     {debt.withheldDeductions > 0 && (
-                      <p className="text-[10px] text-neutral-muted">
+                      <p className="text-[12px] text-neutral-muted">
                         Potongan saat pencairan:{" "}
                         <span className="font-semibold text-neutral-dark">
                           {formatRupiah(debt.withheldDeductions)}
@@ -851,7 +864,7 @@ export function DebtsPage() {
                       </p>
                     )}
                     {debt.separatelyPaidCosts > 0 && (
-                      <p className="text-[10px] text-neutral-muted">
+                      <p className="text-[12px] text-neutral-muted">
                         Biaya awal dibayar dari dompet:{" "}
                         <span className="font-semibold text-neutral-dark">
                           {formatRupiah(debt.separatelyPaidCosts)}
@@ -866,7 +879,7 @@ export function DebtsPage() {
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-neutral-muted">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-neutral-muted">
                       <span className="inline-flex items-center gap-1">
                         <CalendarDays className="h-3 w-3" />
                         Dicatat {formatDate(debt.createdAt)}

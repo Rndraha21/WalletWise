@@ -79,6 +79,7 @@ export function RecentTransactionsSection({
                     state: { transaction: item },
                   })
                 }
+                data-swipe-allow
                 className="w-full text-left flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-bg/70 active:bg-bg transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
