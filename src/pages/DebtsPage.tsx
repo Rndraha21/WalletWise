@@ -612,7 +612,7 @@ export function DebtsPage() {
   }
 
   return (
-    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
+    <div className="h-auto bg-bg space-y-4">
       <PageBackHeader title="Utang" onBack={() => navigate("/")} />
 
       {loadError && (

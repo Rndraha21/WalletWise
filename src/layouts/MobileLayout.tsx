@@ -100,7 +100,7 @@ export function MobileLayout() {
                   to={item.to}
                   replace
                   aria-label="Tambah Transaksi"
-                  className="flex min-w-0 flex-1 flex-col items-center justify-end pb-1.5 text-[9px] font-medium"
+                  className="flex min-w-0 flex-1 flex-col items-center justify-end pb-1.5 text-[10px] font-medium"
                 >
                   {({ isActive }) => {
                     const ActionIcon = isActive ? SolidIcon : OutlineIcon;
@@ -108,14 +108,14 @@ export function MobileLayout() {
                     return (
                       <>
                         <div
-                          className={`-mt-6 mb-1 w-12 h-9 border-2 border-border rounded-4xl flex items-center justify-center transition-transform active:scale-95 shadow-lg ${
+                          className={`-mt-6 mb-1 w-14 h-10 border-2 border-border rounded-2xl flex items-center justify-center transition-transform active:scale-95 shadow-lg ${
                             isActive
                               ? "bg-primary-hover text-white"
                               : "bg-primary text-white"
                           }`}
                           data-tour="add-btn"
                         >
-                          <ActionIcon className="w-5 h-5" />
+                          <ActionIcon className="w-6 h-6" />
                         </div>
                         <span
                           className={
@@ -138,7 +138,7 @@ export function MobileLayout() {
                 end={item.to === "/"}
                 replace
                 className={({ isActive }) =>
-                  `min-w-0 flex-1 text-[9px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
+                  `min-w-0 flex-1 text-[10px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
                     isActive ? "text-primary" : "text-neutral-muted"
                   }`
                 }
@@ -150,7 +150,7 @@ export function MobileLayout() {
                       <div
                         className={`w-9 py-1 flex justify-center ${isActive ? "bg-primary/20 rounded-2xl" : ""}`}
                       >
-                        <ActiveIcon className="w-5 h-5" />
+                        <ActiveIcon className="w-6 h-6" />
                       </div>
                       <span className="whitespace-nowrap">{item.label}</span>
                     </div>

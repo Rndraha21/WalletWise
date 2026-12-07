@@ -1,4 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight, PiggyBank } from "lucide-react";
+import { ResponsiveRupiah } from "../../components/ResponsiveRupiah";
 import { formatRupiah } from "../../utils/transactionFormat";
 
 interface MonthlyCashflowCardProps {
@@ -35,23 +36,23 @@ export function MonthlyCashflowCard({
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-2xl bg-primary/10 p-3 space-y-1">
+        <div className="min-w-0 rounded-2xl bg-primary/10 p-3 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-medium text-primary">
             <ArrowDownLeft className="h-3.5 w-3.5" />
             <span>Pemasukan</span>
           </div>
-          <p className="text-base font-bold text-primary tabular-nums leading-snug">
-            {formatRupiah(income)}
+          <p className="min-w-0 text-base font-bold text-primary tabular-nums leading-snug">
+            <ResponsiveRupiah amount={income} align="left" />
           </p>
         </div>
 
-        <div className="rounded-2xl bg-danger/10 p-3 space-y-1">
+        <div className="min-w-0 rounded-2xl bg-danger/10 p-3 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-medium text-danger">
             <ArrowUpRight className="h-3.5 w-3.5" />
             <span>Pengeluaran</span>
           </div>
-          <p className="text-base font-bold text-danger tabular-nums leading-snug">
-            {formatRupiah(expense)}
+          <p className="min-w-0 text-base font-bold text-danger tabular-nums leading-snug">
+            <ResponsiveRupiah amount={expense} align="left" />
           </p>
         </div>
       </div>

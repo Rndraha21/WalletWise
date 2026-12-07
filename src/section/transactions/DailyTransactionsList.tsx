@@ -29,7 +29,7 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
     <div className="space-y-4">
       {groups.map((group) => (
         <div key={group.dayKey} className="space-y-2">
-          <div className="flex items-center justify-between px-1 text-[11px] font-semibold  text-neutral-muted">
+          <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-neutral-muted">
             <span>{group.label}</span>
             <span className="tabular-nums">
               {group.netTotal >= 0 ? "+" : "-"}

@@ -99,7 +99,7 @@ export function WalletsPage() {
   }
 
   return (
-    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
+    <div className="h-auto bg-bg space-y-4">
       <PageBackHeader title="Dompet" onBack={() => navigate("/")} />
 
       {loading && wallets.length === 0 ? (
