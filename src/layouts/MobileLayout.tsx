@@ -192,9 +192,9 @@ export function MobileLayout() {
                           <ActionIcon className="w-6 h-6" />
                         </div>
                         <span
-                          className={
-                            isActive ? "text-primary" : "text-neutral-muted"
-                          }
+                          className={`text-[12px] whitespace-nowrap
+                            ${isActive ? "text-primary" : "text-neutral-muted"}
+                          `}
                         >
                           {item.label}
                         </span>
@@ -226,7 +226,9 @@ export function MobileLayout() {
                       >
                         <ActiveIcon className="w-6 h-6" />
                       </div>
-                      <span className="whitespace-nowrap">{item.label}</span>
+                      <span className="whitespace-nowrap text-[12px]">
+                        {item.label}
+                      </span>
                     </div>
                   );
                 }}
