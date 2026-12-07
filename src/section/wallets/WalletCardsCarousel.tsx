@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   ChevronRight,
   Landmark,
@@ -20,7 +20,7 @@ const TYPE_LABEL: Record<WalletSummaryItem["type"], string> = {
 };
 
 interface WalletCardsCarouselProps {
-  wallets: WalletSummaryItem[];
+  wallets: WalletSummaryItem[] | null;
   selectedWalletId: string;
   onSelectWallet: (walletId: string) => void;
   onAddWallet?: () => void;
@@ -35,16 +35,32 @@ export function WalletCardsCarousel({
   onDetailClick,
 }: WalletCardsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const walletList = wallets ?? [];
   const selectedIndex = Math.max(
     0,
-    wallets.findIndex((w) => w.id === selectedWalletId),
+    walletList.findIndex((w) => w.id === selectedWalletId),
   );
+
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el || !wallets || !selectedWalletId || !el.clientWidth) return;
+
+    const index = walletList.findIndex(
+      (wallet) => wallet.id === selectedWalletId,
+    );
+    if (index < 0) return;
+
+    const visibleIndex = Math.round(el.scrollLeft / el.clientWidth);
+    if (visibleIndex !== index) {
+      el.scrollLeft = index * el.clientWidth;
+    }
+  }, [wallets, walletList, selectedWalletId]);
 
   const handleScroll = () => {
     const el = trackRef.current;
     if (!el || !el.clientWidth) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
-    const target = wallets[idx];
+    const target = walletList[idx];
     if (target && target.id !== selectedWalletId) onSelectWallet(target.id);
   };
 
@@ -58,7 +74,7 @@ export function WalletCardsCarousel({
     <section className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-neutral-muted">
-          Dompet ({wallets.length})
+          Dompet{wallets !== null ? ` (${wallets.length})` : ""}
         </span>
         {onAddWallet && (
           <button
@@ -72,7 +88,9 @@ export function WalletCardsCarousel({
         )}
       </div>
 
-      {wallets.length === 0 ? (
+      {wallets === null ? (
+        <div className="min-h-[188px]" aria-hidden="true" />
+      ) : wallets.length === 0 ? (
         <div className="rounded-2xl bg-surface border border-border p-4 text-xs text-neutral-muted text-center">
           Belum ada dompet tersimpan.
         </div>
@@ -83,7 +101,7 @@ export function WalletCardsCarousel({
             onScroll={handleScroll}
             className="flex overflow-x-auto snap-x snap-mandatory scrollbar-none rounded-2xl"
           >
-            {wallets.map((wallet) => {
+            {walletList.map((wallet) => {
               const hasNumber = wallet.type !== "cash";
               const number = wallet.accountNumber?.trim() || "";
               const numberLabel =
@@ -154,9 +172,9 @@ export function WalletCardsCarousel({
             })}
           </div>
 
-          {wallets.length > 1 && (
+          {walletList.length > 1 && (
             <div className="flex items-center justify-center gap-1.5">
-              {wallets.map((w, i) => (
+              {walletList.map((w, i) => (
                 <button
                   key={w.id}
                   type="button"

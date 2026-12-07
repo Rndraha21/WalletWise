@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
+  Pencil,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -29,7 +30,15 @@ import {
   formatThousands,
   parseDigits,
 } from "../section/addTransaction/TransactionAmount";
-import { invalidateDataCache } from "../utils/dataCache";
+import {
+  getCachedDebtData,
+  getCachedTransactions,
+  getCachedWallets,
+  invalidateDataCache,
+  setCachedDebtData,
+  setCachedTransactions,
+  setCachedWallets,
+} from "../utils/dataCache";
 import {
   getInstallmentTotal,
   getPenaltyEstimate,
@@ -272,12 +281,22 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
 
 export function DebtsPage() {
   const navigate = useNavigate();
-  const [debts, setDebts] = useState<Debt[]>([]);
-  const [installments, setInstallments] = useState<DebtInstallment[]>([]);
-  const [fees, setFees] = useState<DebtFee[]>([]);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [debts, setDebts] = useState<Debt[]>(
+    () => getCachedDebtData()?.debts ?? [],
+  );
+  const [installments, setInstallments] = useState<DebtInstallment[]>(
+    () => getCachedDebtData()?.installments ?? [],
+  );
+  const [fees, setFees] = useState<DebtFee[]>(
+    () => getCachedDebtData()?.fees ?? [],
+  );
+  const [transactions, setTransactions] = useState<Transaction[]>(
+    () => getCachedDebtData()?.transactions ?? getCachedTransactions(),
+  );
+  const [wallets, setWallets] = useState<WalletWithBalance[]>(
+    () => getCachedWallets(),
+  );
+  const [loading, setLoading] = useState(() => getCachedDebtData() === null);
   const [loadError, setLoadError] = useState("");
   const [filter, setFilter] = useState<DebtFilter>("all");
   const [repayment, setRepayment] = useState<RepaymentForm | null>(null);
@@ -299,6 +318,14 @@ export function DebtsPage() {
           getAllTransactions(),
           getWalletsWithSummary(),
         ]);
+      setCachedDebtData({
+        debts: debtList,
+        installments: installmentList,
+        fees: feeList,
+        transactions: transactionList,
+      });
+      setCachedTransactions(transactionList);
+      setCachedWallets(walletList);
       setLoadError("");
       setDebts(debtList);
       setInstallments(installmentList);
@@ -325,6 +352,14 @@ export function DebtsPage() {
       .then(
         ([debtList, installmentList, feeList, transactionList, walletList]) => {
           if (!active) return;
+          setCachedDebtData({
+            debts: debtList,
+            installments: installmentList,
+            fees: feeList,
+            transactions: transactionList,
+          });
+          setCachedTransactions(transactionList);
+          setCachedWallets(walletList);
           setDebts(debtList);
           setInstallments(installmentList);
           setFees(feeList);
@@ -738,18 +773,8 @@ export function DebtsPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-neutral-dark">
-                          {debt.title}
-                        </h3>
-                        {debt.lender && (
-                          <p className="mt-0.5 text-[10px] text-neutral-muted">
-                            Pemberi pinjaman: {debt.lender}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
                         <span
-                          className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${
+                          className={`shrink-0 mb-2 inline-block rounded-full px-2 py-1 text-[10px] font-semibold ${
                             isPaid
                               ? "bg-primary/10 text-primary"
                               : isOverdue
@@ -763,6 +788,28 @@ export function DebtsPage() {
                               ? "Jatuh tempo"
                               : "Belum lunas"}
                         </span>
+                        <h3 className="truncate text-sm font-bold text-neutral-dark">
+                          {debt.title}
+                        </h3>
+                        {debt.lender && (
+                          <p className="mt-0.5 text-[10px] text-neutral-muted">
+                            Pemberi pinjaman: {debt.lender}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-label={`Edit utang ${debt.title}`}
+                          title="Edit utang"
+                          disabled={
+                            deletingDebt || savingRepayment || savingFee
+                          }
+                          onClick={() => navigate(`/debts/${debt.id}/edit`)}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border bg-bg text-neutral-muted transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           aria-label={`Hapus utang ${debt.title}`}

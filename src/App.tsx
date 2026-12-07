@@ -63,6 +63,7 @@ export function App() {
           <Route path="/add-wallet" element={<AddWalletPage />} />
           <Route path="/debts" element={<DebtsPage />} />
           <Route path="/debts/new" element={<AddDebtPage />} />
+          <Route path="/debts/:id/edit" element={<AddDebtPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>

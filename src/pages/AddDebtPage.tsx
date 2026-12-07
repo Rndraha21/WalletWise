@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import {
   createDebt,
+  getAllDebts,
+  getAllDebtFees,
+  getAllDebtInstallments,
+  getAllTransactions,
   getWalletsWithSummary,
+  updateDebt,
   type Debt,
   type DebtFee,
   type DebtInstallment,
@@ -98,6 +103,7 @@ function moneyInput(value: number, onChange: (amount: number) => void) {
 
 export function AddDebtPage() {
   const navigate = useNavigate();
+  const { id: debtId } = useParams<{ id: string }>();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [lender, setLender] = useState("");
@@ -128,6 +134,16 @@ export function AddDebtPage() {
   const [tiers, setTiers] = useState<TierDraft[]>([
     { id: createId("tier"), afterDays: "1", amount: 0 },
   ]);
+  const [existingDebt, setExistingDebt] = useState<Debt | null>(null);
+  const [existingInstallments, setExistingInstallments] = useState<
+    DebtInstallment[]
+  >([]);
+  const [existingFees, setExistingFees] = useState<DebtFee[]>([]);
+  const [existingTransactions, setExistingTransactions] = useState<
+    Transaction[]
+  >([]);
+  const [debtLoading, setDebtLoading] = useState(Boolean(debtId));
+  const [debtLoadError, setDebtLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -146,6 +162,113 @@ export function AddDebtPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!debtId) return;
+    let active = true;
+
+    Promise.all([
+      getAllDebts(),
+      getAllDebtInstallments(),
+      getAllDebtFees(),
+      getAllTransactions(),
+    ])
+      .then(([debts, installments, fees, transactions]) => {
+        if (!active) return;
+        const debt = debts.find((item) => item.id === debtId);
+        if (!debt) {
+          setDebtLoadError("Data utang tidak ditemukan.");
+          return;
+        }
+
+        const relatedInstallments = installments
+          .filter((item) => item.debtId === debtId)
+          .sort((a, b) => a.sequence - b.sequence);
+        const relatedFees = fees.filter(
+          (fee) =>
+            fee.debtId === debtId && fee.kind === "upfront_deduction",
+        );
+        const relatedTransactions = transactions.filter(
+          (transaction) => transaction.debtId === debtId,
+        );
+        const policy = debt.penaltyPolicy;
+
+        setExistingDebt(debt);
+        setExistingInstallments(relatedInstallments);
+        setExistingFees(relatedFees);
+        setExistingTransactions(relatedTransactions);
+        setTitle(debt.title);
+        setDescription(debt.description);
+        setLender(debt.lender);
+        setAmount(debt.amount);
+        setDueDate(debt.dueDate ?? "");
+        setDisbursementWalletId(
+          relatedTransactions.find(
+            (transaction) =>
+              transaction.debtMovementType === "disbursement",
+          )?.walletId ?? "",
+        );
+        setFees(
+          relatedFees.map((fee) => ({
+            id: fee.id,
+            title: fee.title,
+            amount: fee.amount,
+            settlement:
+              fee.settlement === "wallet" ? "wallet" : "withheld",
+            walletId:
+              relatedTransactions.find(
+                (transaction) => transaction.debtFeeId === fee.id,
+              )?.walletId ?? "",
+          })),
+        );
+        setScheduleEnabled(relatedInstallments.length > 0);
+        if (relatedInstallments.length > 0) {
+          setInstallmentCount(relatedInstallments.length);
+          setFirstDueDate(relatedInstallments[0].dueDate);
+          setInstallmentDates(
+            Object.fromEntries(
+              relatedInstallments.map((item) => [item.sequence, item.dueDate]),
+            ),
+          );
+          setInstallmentAmounts(
+            Object.fromEntries(
+              relatedInstallments.map((item) => [item.sequence, item.amount]),
+            ),
+          );
+        }
+        setPenaltyEnabled(Boolean(policy));
+        if (policy) {
+          setPenaltyKind(policy.kind);
+          setPenaltyScope(policy.scope);
+          setGraceDays(policy.graceDays);
+          setFixedPenalty(policy.amount ?? 0);
+          setDailyPenalty(policy.amountPerDay ?? 0);
+          setMaximumDailyPenalty(policy.maximumAmount ?? 0);
+          if (policy.tiers?.length) {
+            setTiers(
+              policy.tiers.map((tier) => ({
+                id: createId("tier"),
+                afterDays: String(tier.afterDays),
+                amount: tier.amount,
+              })),
+            );
+          } else {
+            setTiers([{ id: createId("tier"), afterDays: "1", amount: 0 }]);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Gagal memuat utang untuk diedit:", err);
+        if (active) setDebtLoadError("Data utang gagal dimuat.");
+      })
+      .finally(() => {
+        if (active) setDebtLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [debtId]);
 
   const schedule = useMemo<InstallmentDraft[]>(() => {
     if (
@@ -232,11 +355,29 @@ export function AddDebtPage() {
       totals[fee.walletId] = (totals[fee.walletId] ?? 0) + fee.amount;
       return totals;
     }, {});
+  const balanceAdjustments = existingTransactions.reduce<
+    Record<string, number>
+  >((totals, transaction) => {
+    if (
+      transaction.debtMovementType !== "disbursement" &&
+      transaction.debtMovementType !== "origination_fee"
+    ) {
+      return totals;
+    }
+    const adjustment =
+      transaction.type === "income" ? -transaction.amount : transaction.amount;
+    totals[transaction.walletId] =
+      (totals[transaction.walletId] ?? 0) + adjustment;
+    return totals;
+  }, {});
   const insufficientFeeWallet = wallets.find((wallet) => {
     const feeTotal = feePaymentsByWallet[wallet.id] ?? 0;
     const incoming =
       wallet.id === disbursementWalletId ? Math.max(0, netDisbursement) : 0;
-    return feeTotal > wallet.balance + incoming;
+    return (
+      feeTotal >
+      wallet.balance + (balanceAdjustments[wallet.id] ?? 0) + incoming
+    );
   });
   const scheduleValid =
     !scheduleEnabled ||
@@ -305,10 +446,18 @@ export function AddDebtPage() {
     setError("");
 
     const now = new Date().toISOString();
-    const debtId = createId("debt");
+    const savedDebtId = existingDebt?.id ?? createId("debt");
+    const previousInstallmentsBySequence = new Map(
+      existingInstallments.map((installment) => [
+        installment.sequence,
+        installment,
+      ]),
+    );
     const installmentRows: DebtInstallment[] = schedule.map((installment) => ({
-      id: createId("installment"),
-      debtId,
+      id:
+        previousInstallmentsBySequence.get(installment.sequence)?.id ??
+        createId("installment"),
+      debtId: savedDebtId,
       sequence: installment.sequence,
       dueDate: installment.dueDate,
       amount: installment.amount,
@@ -338,30 +487,36 @@ export function AddDebtPage() {
         }
       : null;
     const debt: Debt = {
-      id: debtId,
+      id: savedDebtId,
       title: title.trim(),
       description: description.trim(),
       lender: lender.trim(),
       amount,
       dueDate: scheduleEnabled ? firstDueDate || null : dueDate || null,
       penaltyPolicy,
-      createdAt: now,
+      createdAt: existingDebt?.createdAt ?? now,
     };
     const feeRows: DebtFee[] = fees.map((fee) => ({
       id: fee.id,
-      debtId,
+      debtId: savedDebtId,
       title: fee.title.trim(),
       amount: fee.amount,
       kind: "upfront_deduction",
       settlement: fee.settlement,
       installmentId: null,
-      createdAt: now,
+      createdAt:
+        existingFees.find((existingFee) => existingFee.id === fee.id)
+          ?.createdAt ?? now,
     }));
     const transactions: Transaction[] = [];
 
     if (disbursementWallet && netDisbursement > 0) {
+      const previousDisbursement = existingTransactions.find(
+        (transaction) =>
+          transaction.debtMovementType === "disbursement",
+      );
       transactions.push({
-        id: createId("debt-disbursement"),
+        id: previousDisbursement?.id ?? createId("debt-disbursement"),
         walletId: disbursementWallet.id,
         title: `Pencairan: ${debt.title}`,
         type: "income",
@@ -369,8 +524,8 @@ export function AddDebtPage() {
         category: "Pencairan Utang",
         paymentMethod: disbursementWallet.name,
         note: `Pencairan bersih dari pinjaman ${debt.title}`,
-        createdAt: now,
-        debtId,
+        createdAt: previousDisbursement?.createdAt ?? now,
+        debtId: savedDebtId,
         debtMovementType: "disbursement",
       });
     }
@@ -378,8 +533,11 @@ export function AddDebtPage() {
     for (const fee of fees.filter((item) => item.settlement === "wallet")) {
       const wallet = wallets.find((item) => item.id === fee.walletId);
       if (!wallet) continue;
+      const previousFeeTransaction = existingTransactions.find(
+        (transaction) => transaction.debtFeeId === fee.id,
+      );
       transactions.push({
-        id: createId("debt-origination-fee"),
+        id: previousFeeTransaction?.id ?? createId("debt-origination-fee"),
         walletId: wallet.id,
         title: `Biaya pinjaman: ${fee.title.trim()}`,
         type: "expense",
@@ -387,28 +545,61 @@ export function AddDebtPage() {
         category: "Biaya Pinjaman",
         paymentMethod: wallet.name,
         note: `Biaya awal untuk pinjaman ${debt.title}`,
-        createdAt: now,
-        debtId,
+        createdAt: previousFeeTransaction?.createdAt ?? now,
+        debtId: savedDebtId,
         debtMovementType: "origination_fee",
         debtFeeId: fee.id,
       });
     }
 
     try {
-      await createDebt(debt, installmentRows, feeRows, transactions);
+      if (existingDebt) {
+        await updateDebt(debt, installmentRows, feeRows, transactions);
+      } else {
+        await createDebt(debt, installmentRows, feeRows, transactions);
+      }
       invalidateDataCache();
       navigate("/debts", { replace: true });
     } catch (err) {
-      console.error("Gagal menambahkan utang:", err);
-      setError("Gagal menyimpan utang. Coba lagi.");
+      console.error("Gagal menyimpan utang:", err);
+      setError(
+        existingDebt
+          ? "Gagal memperbarui utang. Coba lagi."
+          : "Gagal menyimpan utang. Coba lagi.",
+      );
     } finally {
       setSaving(false);
     }
   }
 
+  if (debtLoading) {
+    return (
+      <div className="h-auto space-y-4 bg-bg">
+        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
+        <p className="rounded-2xl border border-border bg-surface p-4 text-xs text-neutral-muted">
+          Memuat data utang...
+        </p>
+      </div>
+    );
+  }
+
+  if (debtLoadError) {
+    return (
+      <div className="h-auto space-y-4 bg-bg">
+        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
+        <p className="rounded-2xl border border-danger/30 bg-danger/5 p-4 text-xs text-danger">
+          {debtLoadError}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader title="Tambah Utang" onBack={() => navigate("/debts")} />
+      <PageBackHeader
+        title={existingDebt ? "Edit Utang" : "Tambah Utang"}
+        onBack={() => navigate("/debts")}
+      />
 
       <form
         noValidate
@@ -1035,7 +1226,13 @@ export function AddDebtPage() {
           disabled={!isFormValid || saving}
           className="w-full rounded-xl bg-primary px-4 py-3 text-xs font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? "Menyimpan..." : "Simpan Utang"}
+          {saving
+            ? existingDebt
+              ? "Menyimpan Perubahan..."
+              : "Menyimpan..."
+            : existingDebt
+              ? "Simpan Perubahan"
+              : "Simpan Utang"}
         </button>
       </form>
     </div>

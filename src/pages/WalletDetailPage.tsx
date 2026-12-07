@@ -11,7 +11,11 @@ import { PageBackHeader } from "../components/PageBackHeader";
 import { CopyButton } from "../components/CopyButton";
 import { formatRupiah } from "../utils/transactionFormat";
 import { Check, ChevronDown, Pencil, Trash2 } from "lucide-react";
-import { invalidateDataCache } from "../utils/dataCache";
+import {
+  getCachedWallets,
+  invalidateDataCache,
+  setCachedWallets,
+} from "../utils/dataCache";
 import { formatThousands } from "../section/addTransaction/TransactionAmount";
 
 const TYPE_LABEL = {
@@ -51,7 +55,9 @@ function InfoRow({
 export function WalletDetailPage() {
   const { walletId } = useParams<{ walletId: string }>();
   const navigate = useNavigate();
-  const [wallet, setWallet] = useState<WalletWithBalance | null>();
+  const [wallet, setWallet] = useState<
+    WalletWithBalance | null | undefined
+  >(() => getCachedWallets().find((item) => item.id === walletId));
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editType, setEditType] = useState<Wallet["type"]>("bank");
@@ -71,11 +77,15 @@ export function WalletDetailPage() {
     let active = true;
     getWalletsWithSummary()
       .then((list) => {
-        if (active) setWallet(list.find((w) => w.id === walletId) ?? null);
+        if (!active) return;
+        setCachedWallets(list);
+        setWallet(list.find((w) => w.id === walletId) ?? null);
       })
       .catch((err) => {
         console.error("Gagal memuat detail dompet:", err);
-        if (active) setWallet(null);
+        if (active) {
+          setWallet((current) => (current === undefined ? null : current));
+        }
       });
     return () => {
       active = false;
@@ -142,6 +152,7 @@ export function WalletDetailPage() {
       await updateWallet(updatedWallet);
       invalidateDataCache();
       const wallets = await getWalletsWithSummary();
+      setCachedWallets(wallets);
       const refreshedWallet = wallets.find(
         (item) => item.id === updatedWallet.id,
       );
@@ -192,7 +203,7 @@ export function WalletDetailPage() {
         : "Nomor akun";
 
   return (
-    <div className="min-h-screen pt-4 bg-bg space-y-4">
+    <div className="min-h-screen bg-bg space-y-4">
       <PageBackHeader
         title="Detail Dompet"
         onBack={() => navigate(-1)}
