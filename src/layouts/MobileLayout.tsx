@@ -1,4 +1,9 @@
-import { useRef, useState, type ComponentType, type SVGProps } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentType,
+  type SVGProps,
+} from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   HomeIcon as HomeOutline,
@@ -97,17 +102,83 @@ export function MobileLayout() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const keyboardOpen = useKeyboardOpen();
+  const outletRef = useRef<HTMLDivElement>(null);
+  const swipeSnapshotRef = useRef<HTMLDivElement>(null);
+  const swipeOffsetRef = useRef(0);
   const swipeStart = useRef<{
     x: number;
     y: number;
     startedOnSwipeAllowed: boolean;
   } | null>(null);
-  const pendingSwipe = useRef<{ route: string; direction: -1 | 1 } | null>(
-    null,
-  );
+  const pendingSwipe = useRef<{
+    route: string;
+    direction: -1 | 1;
+    startOffset: number;
+  } | null>(null);
   const suppressClickUntil = useRef(0);
-  const [swipeOffset, setSwipeOffset] = useState(0);
-  const [animateSwipe, setAnimateSwipe] = useState(false);
+
+  useLayoutEffect(() => {
+    const pending = pendingSwipe.current;
+    if (!pending) return;
+    if (pending.route !== pathname) {
+      pendingSwipe.current = null;
+      swipeSnapshotRef.current?.replaceChildren();
+      swipeOffsetRef.current = 0;
+      if (outletRef.current) {
+        outletRef.current.style.transform = "translateX(0px)";
+      }
+      return;
+    }
+
+    const page = outletRef.current;
+    const snapshot = swipeSnapshotRef.current?.firstElementChild;
+    if (!(page instanceof HTMLElement) || !(snapshot instanceof HTMLElement)) {
+      pendingSwipe.current = null;
+      swipeSnapshotRef.current?.replaceChildren();
+      swipeOffsetRef.current = 0;
+      if (page) page.style.transform = "translateX(0px)";
+      return;
+    }
+
+    const width = window.innerWidth;
+    const incomingOffset = -pending.direction * width;
+    const duration = 280;
+    if (
+      typeof page.animate !== "function" ||
+      typeof snapshot.animate !== "function"
+    ) {
+      page.style.transform = "translateX(0px)";
+      pendingSwipe.current = null;
+      swipeOffsetRef.current = 0;
+      swipeSnapshotRef.current?.replaceChildren();
+      return;
+    }
+
+    page.style.transform = "translateX(0px)";
+
+    const incomingAnimation = page.animate(
+      [
+        { transform: `translateX(${incomingOffset}px)` },
+        { transform: "translateX(0px)" },
+      ],
+      { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    snapshot.animate(
+      [
+        { transform: `translateX(${pending.startOffset}px)` },
+        { transform: `translateX(${pending.direction * width}px)` },
+      ],
+      { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+
+    incomingAnimation.onfinish = () => {
+      page.style.transform = "translateX(0px)";
+      incomingAnimation.cancel();
+      pendingSwipe.current = null;
+      swipeOffsetRef.current = 0;
+      swipeSnapshotRef.current?.replaceChildren();
+    };
+  }, [pathname]);
 
   const isAddRoute = pathname.startsWith("/add");
   const isReceiptRoute = pathname.startsWith("/receipt");
@@ -125,6 +196,7 @@ export function MobileLayout() {
 
   function handleTouchStart(event: React.TouchEvent<HTMLElement>) {
     if (
+      pendingSwipe.current ||
       event.touches.length !== 1 ||
       !swipeRoutes.includes(pathname) ||
       shouldIgnoreSwipe(event.target)
@@ -134,6 +206,7 @@ export function MobileLayout() {
     }
 
     const touch = event.touches[0];
+    swipeOffsetRef.current = 0;
     swipeStart.current = {
       x: touch.clientX,
       y: touch.clientY,
@@ -147,8 +220,7 @@ export function MobileLayout() {
     const start = swipeStart.current;
     swipeStart.current = null;
     if (!start || event.changedTouches.length !== 1) {
-      setAnimateSwipe(true);
-      setSwipeOffset(0);
+      animateSwipeBack();
       return;
     }
 
@@ -159,8 +231,7 @@ export function MobileLayout() {
       Math.abs(deltaX) < MIN_SWIPE_DISTANCE ||
       Math.abs(deltaX) < Math.abs(deltaY) * 1.25
     ) {
-      setAnimateSwipe(true);
-      setSwipeOffset(0);
+      animateSwipeBack();
       return;
     }
 
@@ -169,17 +240,66 @@ export function MobileLayout() {
     const nextIndex = currentIndex - direction;
     const nextRoute = swipeRoutes[nextIndex];
     if (!nextRoute) {
-      setAnimateSwipe(true);
-      setSwipeOffset(0);
+      animateSwipeBack();
       return;
     }
 
     if (start.startedOnSwipeAllowed) {
       suppressClickUntil.current = Date.now() + 500;
     }
-    pendingSwipe.current = { route: nextRoute, direction };
-    setAnimateSwipe(true);
-    setSwipeOffset(direction * window.innerWidth);
+    const snapshotHost = swipeSnapshotRef.current;
+    const currentPage = outletRef.current;
+    if (!snapshotHost || !currentPage) {
+      animateSwipeBack();
+      return;
+    }
+
+    const displayedOffset = swipeOffsetRef.current;
+    const snapshot = currentPage.cloneNode(true) as HTMLDivElement;
+    snapshot.style.position = "absolute";
+    snapshot.style.inset = "0";
+    snapshot.style.width = "100%";
+    snapshot.style.transform = `translateX(${displayedOffset}px)`;
+    snapshot.style.transition = "none";
+    snapshot.style.pointerEvents = "none";
+    snapshotHost.replaceChildren(snapshot);
+
+    pendingSwipe.current = {
+      route: nextRoute,
+      direction,
+      startOffset: displayedOffset,
+    };
+    const incomingOffset = -direction * window.innerWidth;
+    swipeOffsetRef.current = incomingOffset;
+    currentPage.style.transform = `translateX(${incomingOffset}px)`;
+    navigate(nextRoute, { replace: true });
+  }
+
+  function animateSwipeBack() {
+    const page = outletRef.current;
+    const offset = swipeOffsetRef.current;
+    swipeStart.current = null;
+
+    if (!page || offset === 0) return;
+
+    if (typeof page.animate !== "function") {
+      page.style.transform = "translateX(0px)";
+      swipeOffsetRef.current = 0;
+      return;
+    }
+
+    const animation = page.animate(
+      [
+        { transform: `translateX(${offset}px)` },
+        { transform: "translateX(0px)" },
+      ],
+      { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+    animation.onfinish = () => {
+      page.style.transform = "translateX(0px)";
+      animation.cancel();
+      swipeOffsetRef.current = 0;
+    };
   }
 
   function handleClickCapture(event: React.MouseEvent<HTMLElement>) {
@@ -203,33 +323,15 @@ export function MobileLayout() {
     const deltaX = touch.clientX - start.x;
     const deltaY = touch.clientY - start.y;
     if (Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
-      setSwipeOffset(
-        Math.max(-window.innerWidth, Math.min(window.innerWidth, deltaX)),
+      const offset = Math.max(
+        -window.innerWidth,
+        Math.min(window.innerWidth, deltaX),
       );
+      swipeOffsetRef.current = offset;
+      if (outletRef.current) {
+        outletRef.current.style.transform = `translateX(${offset}px)`;
+      }
     }
-  }
-
-  function handleSwipeTransitionEnd(
-    event: React.TransitionEvent<HTMLDivElement>,
-  ) {
-    if (event.propertyName !== "transform") return;
-
-    const pending = pendingSwipe.current;
-    if (pending) {
-      pendingSwipe.current = null;
-      setAnimateSwipe(false);
-      setSwipeOffset(-pending.direction * window.innerWidth);
-      navigate(pending.route, { replace: true });
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setAnimateSwipe(true);
-          setSwipeOffset(0);
-        });
-      });
-      return;
-    }
-
-    setAnimateSwipe(false);
   }
 
   return (
@@ -241,22 +343,16 @@ export function MobileLayout() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onClickCapture={handleClickCapture}
-        onTouchCancel={() => {
-          swipeStart.current = null;
-          setAnimateSwipe(true);
-          setSwipeOffset(0);
-        }}
+        onTouchCancel={animateSwipeBack}
       >
-        <div
-          onTransitionEnd={handleSwipeTransitionEnd}
-          style={{
-            transform: `translateX(${swipeOffset}px)`,
-            transition: animateSwipe
-              ? "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)"
-              : "none",
-          }}
-        >
-          <Outlet />
+        <div className="relative">
+          <div
+            ref={swipeSnapshotRef}
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+          />
+          <div ref={outletRef} style={{ transform: "translateX(0px)" }}>
+            <Outlet />
+          </div>
         </div>
       </main>
       {!hideBottomBar && (
