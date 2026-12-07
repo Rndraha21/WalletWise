@@ -689,7 +689,7 @@ export function DebtsPage() {
                     key={value}
                     type="button"
                     onClick={() => setFilter(value)}
-                    className={`rounded-md px-2 py-1 text-[9px] font-semibold transition-colors ${
+                    className={`rounded-md px-2 py-1 text-[12px] font-semibold transition-colors ${
                       filter === value
                         ? "bg-primary text-white"
                         : "text-neutral-muted"

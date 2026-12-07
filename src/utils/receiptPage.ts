@@ -3,6 +3,7 @@ import type {
   TransactionItem,
   WalletWithBalance,
 } from "../db";
+import type { CustomCategoryItem } from "./transactionFormType";
 
 export interface ReceiptEditValues {
   title: string;
@@ -27,8 +28,25 @@ export interface NormalizedReceiptEdit {
   items: TransactionItem[];
 }
 
-const FALLBACK_EXPENSE_CATEGORIES = ["Makanan", "Biaya Admin"];
-const FALLBACK_INCOME_CATEGORIES = ["Gaji"];
+const EXPENSE_CATEGORIES = [
+  "Makanan",
+  "Transport",
+  "Belanja",
+  "Tagihan",
+  "Hiburan",
+  "Kesehatan",
+  "Pendidikan",
+  "Biaya Admin",
+];
+const INCOME_CATEGORIES = [
+  "Gaji",
+  "Proyek",
+  "Bonus",
+  "Dividen",
+  "Hibah",
+  "Refund",
+  "Komisi",
+];
 
 export function formatReceiptDateTime(dateStr: string) {
   const date = new Date(dateStr);
@@ -81,18 +99,19 @@ export function getReceiptCategoryOptions(
   type: ReceiptEditValues["type"],
   transaction: Transaction | null,
   activeCategory: string,
+  customCategories: CustomCategoryItem[] = [],
 ): string[] {
   const categoriesForType = transactions
     .filter((item) => item.type === type)
     .map((item) => item.category?.trim())
     .filter((category): category is string => Boolean(category));
 
-  const baseCategories =
-    categoriesForType.length > 0
-      ? categoriesForType
-      : type === "income"
-        ? FALLBACK_INCOME_CATEGORIES
-        : FALLBACK_EXPENSE_CATEGORIES;
+  const presetCategories =
+    type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const customCategoriesForType = customCategories
+    .filter((category) => category.kind === type)
+    .map((category) => category.name.trim())
+    .filter(Boolean);
 
   const currentCategory =
     transaction?.type === type && transaction.category?.trim()
@@ -101,7 +120,13 @@ export function getReceiptCategoryOptions(
   const editedCategory = activeCategory.trim() ? [activeCategory.trim()] : [];
 
   return Array.from(
-    new Set([...baseCategories, ...currentCategory, ...editedCategory]),
+    new Set([
+      ...presetCategories,
+      ...customCategoriesForType,
+      ...categoriesForType,
+      ...currentCategory,
+      ...editedCategory,
+    ]),
   );
 }
 
@@ -123,9 +148,7 @@ export function getReceiptCategoryForType(
 
   return (
     categoriesForType[0] ??
-    (nextType === "income"
-      ? FALLBACK_INCOME_CATEGORIES[0]
-      : FALLBACK_EXPENSE_CATEGORIES[0])
+    (nextType === "income" ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0])
   );
 }
 

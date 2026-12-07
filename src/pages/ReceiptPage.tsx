@@ -16,6 +16,7 @@ import { ReceiptEditForm } from "../components/ReceiptEditForm";
 import { ReceiptPaper } from "../components/ReceiptPaper";
 import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { invalidateDataCache } from "../utils/dataCache";
+import { getCustomCategories } from "../utils/customCategories";
 import {
   createReceiptItem,
   getReceiptCategoryForType,
@@ -54,6 +55,14 @@ export function ReceiptPage() {
   );
   const [loading, setLoading] = useState(!state?.transaction);
   const [allTransactions, setAllTransactions] = useState<Transaction[]>([]);
+  const [customCategories] = useState(() => {
+    try {
+      return getCustomCategories();
+    } catch (err) {
+      console.error("Gagal memuat kategori kustom:", err);
+      return [];
+    }
+  });
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
   const [walletsLoaded, setWalletsLoaded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -109,8 +118,15 @@ export function ReceiptPage() {
         editValues.type,
         transaction,
         editValues.category,
+        customCategories,
       ),
-    [allTransactions, editValues.type, editValues.category, transaction],
+    [
+      allTransactions,
+      customCategories,
+      editValues.type,
+      editValues.category,
+      transaction,
+    ],
   );
 
   const selectedWalletId = editValues.walletId || transaction?.walletId || "";

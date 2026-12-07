@@ -1,5 +1,5 @@
-import type { ComponentType, SVGProps } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useRef, type ComponentType, type SVGProps } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   HomeIcon as HomeOutline,
   PlusIcon as PlusOutline,
@@ -61,9 +61,41 @@ const navItems: NavItem[] = [
   },
 ];
 
+const swipeRoutes = ["/", "/transactions", "/wallets", "/debts"];
+const MIN_SWIPE_DISTANCE = 64;
+
+function shouldIgnoreSwipe(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return true;
+  if (
+    target.closest(
+      "a, button, input, textarea, select, [role='button'], [data-swipe-ignore]",
+    )
+  ) {
+    return true;
+  }
+
+  for (
+    let element: Element | null = target;
+    element;
+    element = element.parentElement
+  ) {
+    const { overflowX } = window.getComputedStyle(element);
+    if (
+      (overflowX === "auto" || overflowX === "scroll") &&
+      element.scrollWidth > element.clientWidth
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export function MobileLayout() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const keyboardOpen = useKeyboardOpen();
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   const isAddRoute = pathname.startsWith("/add");
   const isReceiptRoute = pathname.startsWith("/receipt");
@@ -78,10 +110,52 @@ export function MobileLayout() {
     isAddWalletRoute ||
     isDebtFormRoute;
 
+  function handleTouchStart(event: React.TouchEvent<HTMLElement>) {
+    if (
+      event.touches.length !== 1 ||
+      !swipeRoutes.includes(pathname) ||
+      shouldIgnoreSwipe(event.target)
+    ) {
+      swipeStart.current = null;
+      return;
+    }
+
+    const touch = event.touches[0];
+    swipeStart.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || event.changedTouches.length !== 1) return;
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (
+      Math.abs(deltaX) < MIN_SWIPE_DISTANCE ||
+      Math.abs(deltaX) < Math.abs(deltaY) * 1.25
+    ) {
+      return;
+    }
+
+    const currentIndex = swipeRoutes.indexOf(pathname);
+    const nextIndex = currentIndex + (deltaX < 0 ? 1 : -1);
+    const nextRoute = swipeRoutes[nextIndex];
+    if (nextRoute) navigate(nextRoute, { replace: true });
+  }
+
   return (
     <div className="min-h-dvh flex flex-col bg-bg">
       <BackButtonHandler />
-      <main className="flex-1 pb-24 px-4 pt-4">
+      <main
+        className="flex-1 pb-24 px-4 pt-4"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => {
+          swipeStart.current = null;
+        }}
+      >
         <Outlet />
       </main>
       {!hideBottomBar && (
