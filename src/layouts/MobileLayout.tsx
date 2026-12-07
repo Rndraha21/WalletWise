@@ -86,7 +86,7 @@ export function MobileLayout() {
       </main>
       {!hideBottomBar && (
         <nav
-          className="fixed bottom-0 inset-x-0 bg-surface min-h-16 flex items-end justify-around border-t-2 border-border pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+          className="fixed bottom-0 inset-x-0 bg-surface min-h-16 flex items-end justify-around border-t-2 border-border"
           data-tour="bottom-nav"
         >
           {navItems.map((item) => {

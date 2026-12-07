@@ -77,7 +77,6 @@
     line-height: 1.5;
     background-color: var(--bg);
     margin: 0;
-    padding-top: env(safe-area-inset-top);
     color: var(--neutral-dark);
   }
 }
