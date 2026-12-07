@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import {
   ChevronRight,
   Landmark,
@@ -35,21 +35,10 @@ export function WalletCardsCarousel({
   onDetailClick,
 }: WalletCardsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const restoredPosition = useRef(false);
   const selectedIndex = Math.max(
     0,
     wallets.findIndex((w) => w.id === selectedWalletId),
   );
-
-  useLayoutEffect(() => {
-    if (restoredPosition.current) return;
-    const el = trackRef.current;
-    const index = wallets.findIndex((wallet) => wallet.id === selectedWalletId);
-    if (!el || index < 0) return;
-
-    el.scrollLeft = index * el.clientWidth;
-    restoredPosition.current = true;
-  }, [wallets, selectedWalletId]);
 
   const handleScroll = () => {
     const el = trackRef.current;

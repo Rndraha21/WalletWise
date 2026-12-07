@@ -17,14 +17,14 @@ export function TransactionTypeSelector({
 }: TransactionTypeSelectorProps) {
   const options = [
     {
-      value: "expense" as const,
-      label: "Pengeluaran",
-      icon: ArrowUpRightIcon,
-    },
-    {
       value: "income" as const,
       label: "Pemasukan",
       icon: ArrowDownLeftIcon,
+    },
+    {
+      value: "expense" as const,
+      label: "Pengeluaran",
+      icon: ArrowUpRightIcon,
     },
     {
       value: "transfer" as const,

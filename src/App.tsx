@@ -37,33 +37,31 @@ export function App() {
     return <OnboardingFlow onComplete={startWithProfile} />;
   }
 
-  const swipePages = {
-    "/": (
-      <HomePage
-        profile={profile ?? { name: "Kamu", avatar: null }}
-        runTour={isTourActive}
-        onFinishTour={finishOnboardingTour}
-      />
-    ),
-    "/transactions": <TransactionsPage profile={profile!} />,
-    "/wallets": <WalletsPage />,
-    "/debts": <DebtsPage />,
-  };
-
   return (
     <HashRouter>
       <ScrollToTop />
       <Routes>
-        <Route element={<MobileLayout swipePages={swipePages} />}>
-          <Route path="/" element={swipePages["/"]} />
+        <Route element={<MobileLayout />}>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                profile={profile ?? { name: "Kamu", avatar: null }}
+                runTour={isTourActive}
+                onFinishTour={finishOnboardingTour}
+              />
+            }
+          />
           <Route path="/receipt/:id" element={<ReceiptPage />} />
           <Route path="/detail/:walletId" element={<WalletDetailPage />} />
-          <Route path="/transactions" element={swipePages["/transactions"]} />
+          <Route
+            path="/transactions"
+            element={<TransactionsPage profile={profile!} />}
+          />
           <Route path="/add" element={<AddTransactionPage />} />
-          <Route path="/wallets" element={swipePages["/wallets"]} />
+          <Route path="/wallets" element={<WalletsPage />} />
           <Route path="/add-wallet" element={<AddWalletPage />} />
-          <Route path="/debts" element={swipePages["/debts"]} />
-          <Route path="/debts/:debtId/edit" element={<AddDebtPage />} />
+          <Route path="/debts" element={<DebtsPage />} />
           <Route path="/debts/new" element={<AddDebtPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

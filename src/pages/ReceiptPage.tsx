@@ -345,7 +345,7 @@ export function ReceiptPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg space-y-4">
+    <div className="min-h-screen pt-4 bg-bg space-y-4">
       <PageBackHeader
         title="Detail Struk"
         onBack={handleBackRequest}

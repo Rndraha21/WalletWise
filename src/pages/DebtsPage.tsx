@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Clock3,
-  Pencil,
   Plus,
   Trash2,
 } from "lucide-react";
@@ -278,6 +277,7 @@ export function DebtsPage() {
   const [fees, setFees] = useState<DebtFee[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [filter, setFilter] = useState<DebtFilter>("all");
   const [repayment, setRepayment] = useState<RepaymentForm | null>(null);
@@ -308,6 +308,8 @@ export function DebtsPage() {
     } catch (err) {
       console.error("Gagal memuat data utang:", err);
       setLoadError("Data utang gagal dimuat. Coba muat ulang halaman.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -335,7 +337,11 @@ export function DebtsPage() {
         if (active) {
           setLoadError("Data utang gagal dimuat. Coba muat ulang halaman.");
         }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -615,6 +621,7 @@ export function DebtsPage() {
           <button
             type="button"
             onClick={() => {
+              setLoading(true);
               void loadData();
             }}
             className="mt-2 font-semibold underline"
@@ -632,7 +639,12 @@ export function DebtsPage() {
         </p>
       )}
 
-      <>
+      {loading && debtSummaries.length === 0 ? (
+        <div className="rounded-2xl bg-surface border border-border p-5 text-xs text-neutral-muted">
+          Memuat utang...
+        </div>
+      ) : (
+        <>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-primary p-4 text-white shadow-sm">
               <div className="flex items-center gap-2 text-white/80">
@@ -726,8 +738,18 @@ export function DebtsPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
+                        <h3 className="truncate text-sm font-bold text-neutral-dark">
+                          {debt.title}
+                        </h3>
+                        {debt.lender && (
+                          <p className="mt-0.5 text-[10px] text-neutral-muted">
+                            Pemberi pinjaman: {debt.lender}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
                         <span
-                          className={`shrink-0 rounded-full px-2 py-1 inline-block mb-2 text-[10px] font-semibold ${
+                          className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ${
                             isPaid
                               ? "bg-primary/10 text-primary"
                               : isOverdue
@@ -741,28 +763,6 @@ export function DebtsPage() {
                               ? "Jatuh tempo"
                               : "Belum lunas"}
                         </span>
-                        <h3 className="truncate text-sm font-bold text-neutral-dark">
-                          {debt.title}
-                        </h3>
-                        {debt.lender && (
-                          <p className="mt-0.5 text-[10px] text-neutral-muted">
-                            Pemberi pinjaman: {debt.lender}
-                          </p>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          aria-label={`Edit utang ${debt.title}`}
-                          title="Edit utang"
-                          disabled={
-                            deletingDebt || savingRepayment || savingFee
-                          }
-                          onClick={() => navigate(`/debts/${debt.id}/edit`)}
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
                         <button
                           type="button"
                           aria-label={`Hapus utang ${debt.title}`}
@@ -1203,7 +1203,8 @@ export function DebtsPage() {
               })
             )}
           </section>
-      </>
+        </>
+      )}
 
       {debtToDelete && (
         <div

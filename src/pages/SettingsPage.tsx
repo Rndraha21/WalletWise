@@ -212,7 +212,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="h-auto bg-bg space-y-4">
+    <div className="h-auto pt-4 bg-bg space-y-4">
       <PageBackHeader title="Pengaturan" onBack={() => navigate("/")} />
 
       <section className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-4">

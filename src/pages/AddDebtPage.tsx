@@ -1,12 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import {
   createDebt,
-  getAllDebts,
-  getAllDebtFees,
-  getAllDebtInstallments,
-  getAllTransactions,
   getWalletsWithSummary,
   type Debt,
   type DebtFee,
@@ -15,7 +11,6 @@ import {
   type DebtFeeSettlement,
   type Transaction,
   type WalletWithBalance,
-  updateDebtRecords,
 } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
 import { WalletDropdown } from "../section/debts/WalletDropdown";
@@ -36,15 +31,6 @@ interface FeeDraft {
   amount: number;
   settlement: Exclude<DebtFeeSettlement, null>;
   walletId: string;
-  createdAt?: string;
-}
-
-interface LateFeeDraft {
-  id: string;
-  title: string;
-  amount: number;
-  installmentSequence: number | null;
-  createdAt: string;
 }
 
 interface TierDraft {
@@ -112,8 +98,6 @@ function moneyInput(value: number, onChange: (amount: number) => void) {
 
 export function AddDebtPage() {
   const navigate = useNavigate();
-  const { debtId: editDebtId } = useParams<{ debtId: string }>();
-  const isEditing = Boolean(editDebtId);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [lender, setLender] = useState("");
@@ -122,18 +106,7 @@ export function AddDebtPage() {
   const [disbursementWalletId, setDisbursementWalletId] = useState("");
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
   const [walletError, setWalletError] = useState("");
-  const [loadError, setLoadError] = useState("");
-  const [loadingDebt, setLoadingDebt] = useState(Boolean(editDebtId));
-  const [loadedDebtId, setLoadedDebtId] = useState<string | null>(null);
-  const [originalDebt, setOriginalDebt] = useState<Debt | null>(null);
-  const [originalInstallments, setOriginalInstallments] = useState<
-    DebtInstallment[]
-  >([]);
-  const [originalTransactions, setOriginalTransactions] = useState<
-    Transaction[]
-  >([]);
   const [fees, setFees] = useState<FeeDraft[]>([]);
-  const [lateFees, setLateFees] = useState<LateFeeDraft[]>([]);
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [installmentCount, setInstallmentCount] = useState(3);
   const [frequency, setFrequency] = useState<Frequency>("monthly");
@@ -160,134 +133,19 @@ export function AddDebtPage() {
 
   useEffect(() => {
     let active = true;
-    async function loadFormData() {
-      try {
-        const walletList = await getWalletsWithSummary();
-        if (!active) return;
-        setWallets(walletList);
-        if (!editDebtId) return;
-
-        const [debtList, installmentList, feeList, transactionList] =
-          await Promise.all([
-            getAllDebts(),
-            getAllDebtInstallments(),
-            getAllDebtFees(),
-            getAllTransactions(),
-          ]);
-        if (!active) return;
-
-        const debt = debtList.find((item) => item.id === editDebtId);
-        if (!debt) {
-          setLoadError("Utang tidak ditemukan.");
-          setOriginalDebt(null);
-          setLoadedDebtId(editDebtId);
-          return;
-        }
-
-        const debtInstallments = installmentList
-          .filter((item) => item.debtId === debt.id)
-          .sort((a, b) => a.sequence - b.sequence);
-        const debtFees = feeList.filter((item) => item.debtId === debt.id);
-        const debtTransactions = transactionList.filter(
-          (item) => item.debtId === debt.id,
-        );
-        const debtUpfrontFees = debtFees.filter(
-          (fee) => fee.kind === "upfront_deduction",
-        );
-        const debtLateFees = debtFees.filter((fee) => fee.kind === "late_fee");
-        const policy = debt.penaltyPolicy;
-
-        setOriginalDebt(debt);
-        setOriginalInstallments(debtInstallments);
-        setOriginalTransactions(debtTransactions);
-        setTitle(debt.title);
-        setDescription(debt.description);
-        setLender(debt.lender);
-        setAmount(debt.amount);
-        setDueDate(debt.dueDate ?? "");
-        setDisbursementWalletId(
-          debtTransactions.find(
-            (item) => item.debtMovementType === "disbursement",
-          )?.walletId ?? "",
-        );
-        setFees(
-          debtUpfrontFees.map((fee) => ({
-            id: fee.id,
-            title: fee.title,
-            amount: fee.amount,
-            settlement: fee.settlement === "wallet" ? "wallet" : "withheld",
-            walletId:
-              debtTransactions.find((item) => item.debtFeeId === fee.id)
-                ?.walletId ?? "",
-            createdAt: fee.createdAt,
-          })),
-        );
-        setLateFees(
-          debtLateFees.map((fee) => ({
-            id: fee.id,
-            title: fee.title,
-            amount: fee.amount,
-            installmentSequence:
-              debtInstallments.find(
-                (installment) => installment.id === fee.installmentId,
-              )?.sequence ?? null,
-            createdAt: fee.createdAt,
-          })),
-        );
-        setScheduleEnabled(debtInstallments.length > 0);
-        setInstallmentCount(Math.max(1, debtInstallments.length));
-        setFirstDueDate(debtInstallments[0]?.dueDate ?? debt.dueDate ?? "");
-        setInstallmentDates(
-          Object.fromEntries(
-            debtInstallments.map((item) => [item.sequence, item.dueDate]),
-          ),
-        );
-        setInstallmentAmounts(
-          Object.fromEntries(
-            debtInstallments.map((item) => [item.sequence, item.amount]),
-          ),
-        );
-        if (policy) {
-          setPenaltyEnabled(true);
-          setPenaltyKind(policy.kind);
-          setPenaltyScope(policy.scope);
-          setGraceDays(policy.graceDays);
-          setFixedPenalty(policy.amount ?? 0);
-          setDailyPenalty(policy.amountPerDay ?? 0);
-          setMaximumDailyPenalty(policy.maximumAmount ?? 0);
-          if (policy.tiers?.length) {
-            setTiers(
-              policy.tiers.map((tier) => ({
-                id: createId("tier"),
-                afterDays: String(tier.afterDays),
-                amount: tier.amount,
-              })),
-            );
-          }
-        }
-        setLoadedDebtId(editDebtId);
-      } catch (err) {
-        console.error("Gagal memuat data utang:", err);
-        if (active) {
-          if (editDebtId) {
-            setLoadError("Data utang gagal dimuat. Coba lagi.");
-            setOriginalDebt(null);
-            setLoadedDebtId(editDebtId);
-          } else {
-            setWalletError("Daftar dompet gagal dimuat.");
-          }
-        }
-      } finally {
-        if (active) setLoadingDebt(false);
-      }
-    }
-
-    void loadFormData();
+    getWalletsWithSummary()
+      .then((list) => {
+        if (active) setWallets(list);
+      })
+      .catch((err) => {
+        console.error("Gagal memuat dompet untuk pencairan utang:", err);
+        if (active) setWalletError("Daftar dompet gagal dimuat.");
+      });
 
     return () => {
       active = false;
     };
-  }, [editDebtId]);
+  }, []);
 
   const schedule = useMemo<InstallmentDraft[]>(() => {
     if (
@@ -376,21 +234,9 @@ export function AddDebtPage() {
     }, {});
   const insufficientFeeWallet = wallets.find((wallet) => {
     const feeTotal = feePaymentsByWallet[wallet.id] ?? 0;
-    const previousCashflow = originalTransactions
-      .filter(
-        (transaction) =>
-          transaction.walletId === wallet.id &&
-          (transaction.debtMovementType === "disbursement" ||
-            transaction.debtMovementType === "origination_fee"),
-      )
-      .reduce(
-        (sum, transaction) =>
-          sum + (transaction.type === "income" ? transaction.amount : -transaction.amount),
-        0,
-      );
     const incoming =
       wallet.id === disbursementWalletId ? Math.max(0, netDisbursement) : 0;
-    return feeTotal > wallet.balance - previousCashflow + incoming;
+    return feeTotal > wallet.balance + incoming;
   });
   const scheduleValid =
     !scheduleEnabled ||
@@ -402,30 +248,15 @@ export function AddDebtPage() {
           installment.amount > 0,
       ) &&
       scheduledTotal >= amount);
-  const invalidLateFee = lateFees.some(
-    (fee) =>
-      !fee.title.trim() ||
-      !Number.isSafeInteger(fee.amount) ||
-      fee.amount <= 0 ||
-      (fee.installmentSequence !== null &&
-        (!scheduleEnabled ||
-          !schedule.some(
-            (installment) =>
-              installment.sequence === fee.installmentSequence,
-          ))),
-  );
   const isFormValid =
     title.trim().length > 0 &&
     Number.isSafeInteger(amount) &&
     amount > 0 &&
     netDisbursement > 0 &&
     !invalidFee &&
-    !invalidLateFee &&
     scheduleValid &&
     penaltyValid &&
-    !insufficientFeeWallet &&
-    !loadingDebt &&
-    (!isEditing || Boolean(originalDebt));
+    !insufficientFeeWallet;
 
   function addFee() {
     setFees((current) => [
@@ -436,19 +267,6 @@ export function AddDebtPage() {
         amount: 0,
         settlement: "withheld",
         walletId: "",
-      },
-    ]);
-  }
-
-  function addLateFee() {
-    setLateFees((current) => [
-      ...current,
-      {
-        id: createId("debt-late-fee"),
-        title: "",
-        amount: 0,
-        installmentSequence: null,
-        createdAt: new Date().toISOString(),
       },
     ]);
   }
@@ -487,12 +305,9 @@ export function AddDebtPage() {
     setError("");
 
     const now = new Date().toISOString();
-    const debtId = originalDebt?.id ?? createId("debt");
+    const debtId = createId("debt");
     const installmentRows: DebtInstallment[] = schedule.map((installment) => ({
-      id:
-        originalInstallments.find(
-          (item) => item.sequence === installment.sequence,
-        )?.id ?? createId("installment"),
+      id: createId("installment"),
       debtId,
       sequence: installment.sequence,
       dueDate: installment.dueDate,
@@ -530,43 +345,23 @@ export function AddDebtPage() {
       amount,
       dueDate: scheduleEnabled ? firstDueDate || null : dueDate || null,
       penaltyPolicy,
-      createdAt: originalDebt?.createdAt ?? now,
+      createdAt: now,
     };
-    const feeRows: DebtFee[] = [
-      ...fees.map((fee) => ({
-        id: fee.id,
-        debtId,
-        title: fee.title.trim(),
-        amount: fee.amount,
-        kind: "upfront_deduction" as const,
-        settlement: fee.settlement,
-        installmentId: null,
-        createdAt: fee.createdAt ?? now,
-      })),
-      ...lateFees.map((fee) => ({
-        id: fee.id,
-        debtId,
-        title: fee.title.trim(),
-        amount: fee.amount,
-        kind: "late_fee" as const,
-        settlement: null,
-        installmentId:
-          fee.installmentSequence === null
-            ? null
-            : (installmentRows.find(
-                (item) => item.sequence === fee.installmentSequence,
-              )?.id ?? null),
-        createdAt: fee.createdAt,
-      })),
-    ];
+    const feeRows: DebtFee[] = fees.map((fee) => ({
+      id: fee.id,
+      debtId,
+      title: fee.title.trim(),
+      amount: fee.amount,
+      kind: "upfront_deduction",
+      settlement: fee.settlement,
+      installmentId: null,
+      createdAt: now,
+    }));
     const transactions: Transaction[] = [];
-    const existingDisbursement = originalTransactions.find(
-      (item) => item.debtMovementType === "disbursement",
-    );
 
     if (disbursementWallet && netDisbursement > 0) {
       transactions.push({
-        id: existingDisbursement?.id ?? createId("debt-disbursement"),
+        id: createId("debt-disbursement"),
         walletId: disbursementWallet.id,
         title: `Pencairan: ${debt.title}`,
         type: "income",
@@ -574,7 +369,7 @@ export function AddDebtPage() {
         category: "Pencairan Utang",
         paymentMethod: disbursementWallet.name,
         note: `Pencairan bersih dari pinjaman ${debt.title}`,
-        createdAt: existingDisbursement?.createdAt ?? now,
+        createdAt: now,
         debtId,
         debtMovementType: "disbursement",
       });
@@ -583,11 +378,8 @@ export function AddDebtPage() {
     for (const fee of fees.filter((item) => item.settlement === "wallet")) {
       const wallet = wallets.find((item) => item.id === fee.walletId);
       if (!wallet) continue;
-      const existingFeeTransaction = originalTransactions.find(
-        (item) => item.debtFeeId === fee.id,
-      );
       transactions.push({
-        id: existingFeeTransaction?.id ?? createId("debt-origination-fee"),
+        id: createId("debt-origination-fee"),
         walletId: wallet.id,
         title: `Biaya pinjaman: ${fee.title.trim()}`,
         type: "expense",
@@ -595,7 +387,7 @@ export function AddDebtPage() {
         category: "Biaya Pinjaman",
         paymentMethod: wallet.name,
         note: `Biaya awal untuk pinjaman ${debt.title}`,
-        createdAt: existingFeeTransaction?.createdAt ?? now,
+        createdAt: now,
         debtId,
         debtMovementType: "origination_fee",
         debtFeeId: fee.id,
@@ -603,73 +395,20 @@ export function AddDebtPage() {
     }
 
     try {
-      if (originalDebt) {
-        await updateDebtRecords(debt, installmentRows, feeRows, transactions);
-      } else {
-        await createDebt(debt, installmentRows, feeRows, transactions);
-      }
+      await createDebt(debt, installmentRows, feeRows, transactions);
       invalidateDataCache();
       navigate("/debts", { replace: true });
     } catch (err) {
-      console.error(
-        isEditing ? "Gagal memperbarui utang:" : "Gagal menambahkan utang:",
-        err,
-      );
-      setError(
-        isEditing
-          ? "Gagal menyimpan perubahan utang. Coba lagi."
-          : "Gagal menyimpan utang. Coba lagi.",
-      );
+      console.error("Gagal menambahkan utang:", err);
+      setError("Gagal menyimpan utang. Coba lagi.");
     } finally {
       setSaving(false);
     }
   }
 
-  if (isEditing && (loadingDebt || loadedDebtId !== editDebtId)) {
-    return (
-      <div className="h-auto bg-bg space-y-4">
-        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
-        <div className="rounded-2xl bg-surface border border-border p-5 text-xs text-neutral-muted">
-          Memuat data utang...
-        </div>
-      </div>
-    );
-  }
-
-  if (isEditing && !originalDebt) {
-    return (
-      <div className="h-auto bg-bg space-y-4">
-        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
-        <div className="space-y-3 rounded-2xl bg-surface border border-border p-5 text-xs">
-          <p className="text-danger" role="alert">
-            {loadError || "Data utang tidak tersedia."}
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate("/debts")}
-            className="font-semibold text-primary"
-          >
-            Kembali ke daftar utang
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader
-        title={isEditing ? "Edit Utang" : "Tambah Utang"}
-        onBack={() => navigate("/debts")}
-      />
-
-      {isEditing && (
-        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[10px] leading-relaxed text-amber-900">
-          Riwayat pembayaran tetap dipertahankan. Perubahan jadwal dapat
-          mengubah alokasi pembayaran dan estimasi denda; transaksi pencairan
-          serta biaya awal akan disesuaikan dengan data baru.
-        </p>
-      )}
+      <PageBackHeader title="Tambah Utang" onBack={() => navigate("/debts")} />
 
       <form
         noValidate
@@ -749,117 +488,6 @@ export function AddDebtPage() {
             />
           </div>
         </section>
-
-        {isEditing && (
-          <section className="space-y-3 rounded-xl border border-border p-3">
-            <div>
-              <h2 className="text-xs font-bold text-neutral-dark">
-                Denda yang dikonfirmasi
-              </h2>
-              <p className="mt-1 text-[10px] leading-relaxed text-neutral-muted">
-                Denda ini sudah masuk ke sisa kewajiban. Mengubah nominal atau
-                menghapusnya akan memperbarui sisa utang.
-              </p>
-            </div>
-            {lateFees.map((fee, index) => (
-              <div key={fee.id} className="space-y-2 rounded-xl bg-bg p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-semibold text-neutral-dark">
-                    Denda {index + 1}
-                  </p>
-                  <button
-                    type="button"
-                    aria-label={`Hapus denda ${index + 1}`}
-                    onClick={() =>
-                      setLateFees((current) =>
-                        current.filter((item) => item.id !== fee.id),
-                      )
-                    }
-                    className="rounded-lg p-1 text-danger hover:bg-danger/10"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={fee.title}
-                  onChange={(event) =>
-                    setLateFees((current) =>
-                      current.map((item) =>
-                        item.id === fee.id
-                          ? { ...item, title: event.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                  aria-label={`Nama denda ${index + 1}`}
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-neutral-dark"
-                />
-                <div className="flex items-center rounded-xl border border-border bg-surface px-3">
-                  <span className="mr-2 text-xs font-semibold text-neutral-muted">
-                    Rp
-                  </span>
-                  <input
-                    {...moneyInput(fee.amount, (value) =>
-                      setLateFees((current) =>
-                        current.map((item) =>
-                          item.id === fee.id
-                            ? { ...item, amount: value }
-                            : item,
-                        ),
-                      ),
-                    )}
-                    aria-label={`Nominal denda ${index + 1}`}
-                    className="w-full bg-transparent py-2.5 text-xs text-neutral-dark"
-                  />
-                </div>
-                <select
-                  value={fee.installmentSequence ?? ""}
-                  onChange={(event) =>
-                    setLateFees((current) =>
-                      current.map((item) =>
-                        item.id === fee.id
-                          ? {
-                              ...item,
-                              installmentSequence: event.target.value
-                                ? Number(event.target.value)
-                                : null,
-                            }
-                          : item,
-                      ),
-                    )
-                  }
-                  aria-label={`Tagihan denda ${index + 1}`}
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-neutral-dark"
-                >
-                  <option value="">Tanpa tagihan spesifik</option>
-                  {schedule.map((installment) => (
-                    <option
-                      key={installment.sequence}
-                      value={installment.sequence}
-                    >
-                      Cicilan {installment.sequence}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-            {invalidLateFee && (
-              <p className="text-[10px] text-danger" role="alert">
-                Isi nama dan nominal denda dengan benar, lalu pilih jadwal
-                cicilan yang tersedia atau tanpa tagihan spesifik.
-              </p>
-            )}
-            <button
-              type="button"
-              onClick={addLateFee}
-              className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-primary"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Tambah denda terkonfirmasi
-            </button>
-          </section>
-        )}
 
         <section className="space-y-3 rounded-xl border border-border p-3">
           <div>
@@ -1407,11 +1035,7 @@ export function AddDebtPage() {
           disabled={!isFormValid || saving}
           className="w-full rounded-xl bg-primary px-4 py-3 text-xs font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving
-            ? "Menyimpan..."
-            : isEditing
-              ? "Simpan Perubahan"
-              : "Simpan Utang"}
+          {saving ? "Menyimpan..." : "Simpan Utang"}
         </button>
       </form>
     </div>

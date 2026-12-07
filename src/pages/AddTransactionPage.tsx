@@ -51,7 +51,7 @@ export function AddTransactionPage() {
   const navigate = useNavigate();
 
   // Transaction
-  const [kind, setKind] = useState<TransactionKind>("expense");
+  const [kind, setKind] = useState<TransactionKind>("income");
   const [amount, setAmount] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState("Makanan");
 
@@ -489,7 +489,7 @@ export function AddTransactionPage() {
         : false;
 
   return (
-    <div className="h-auto bg-bg space-y-4">
+    <div className="h-auto bg-bg pt-4 space-y-4">
       <PageBackHeader title="Catat Transaksi" onBack={handleBackRequest} />
 
       <form onSubmit={handleSubmit} className="space-y-4 pb-8" noValidate>
