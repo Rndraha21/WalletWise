@@ -61,20 +61,28 @@ function createId(prefix: string) {
   return crypto.randomUUID ? crypto.randomUUID() : `${prefix}-${Date.now()}`;
 }
 
-function dateForInstallment(firstDueDate: string, index: number, frequency: Frequency) {
+function dateForInstallment(
+  firstDueDate: string,
+  index: number,
+  frequency: Frequency,
+) {
   const [year, month, day] = firstDueDate.split("-").map(Number);
   if (!year || !month || !day) return "";
 
   if (frequency === "weekly" || frequency === "biweekly") {
     const date = new Date(Date.UTC(year, month - 1, day));
-    date.setUTCDate(date.getUTCDate() + index * (frequency === "weekly" ? 7 : 14));
+    date.setUTCDate(
+      date.getUTCDate() + index * (frequency === "weekly" ? 7 : 14),
+    );
     return date.toISOString().slice(0, 10);
   }
 
   const targetMonth = month - 1 + index;
   const targetYear = year + Math.floor(targetMonth / 12);
   const normalizedMonth = targetMonth % 12;
-  const lastDay = new Date(Date.UTC(targetYear, normalizedMonth + 1, 0)).getUTCDate();
+  const lastDay = new Date(
+    Date.UTC(targetYear, normalizedMonth + 1, 0),
+  ).getUTCDate();
   return `${targetYear}-${String(normalizedMonth + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
 }
 
@@ -111,7 +119,8 @@ export function AddDebtPage() {
   >({});
   const [penaltyEnabled, setPenaltyEnabled] = useState(false);
   const [penaltyKind, setPenaltyKind] = useState<PenaltyKind>("fixed");
-  const [penaltyScope, setPenaltyScope] = useState<PenaltyScope>("per_installment");
+  const [penaltyScope, setPenaltyScope] =
+    useState<PenaltyScope>("per_installment");
   const [graceDays, setGraceDays] = useState(0);
   const [fixedPenalty, setFixedPenalty] = useState(0);
   const [dailyPenalty, setDailyPenalty] = useState(0);
@@ -188,7 +197,8 @@ export function AddDebtPage() {
       !Number.isSafeInteger(fee.amount) ||
       fee.amount <= 0 ||
       (fee.settlement === "wallet" &&
-        (!fee.walletId || !wallets.some((wallet) => wallet.id === fee.walletId))),
+        (!fee.walletId ||
+          !wallets.some((wallet) => wallet.id === fee.walletId))),
   );
   const invalidTier =
     penaltyKind === "tiered" &&
@@ -200,7 +210,8 @@ export function AddDebtPage() {
           !Number.isSafeInteger(tier.amount) ||
           tier.amount <= 0,
       ) ||
-      new Set(tiers.map((tier) => Number(tier.afterDays))).size !== tiers.length);
+      new Set(tiers.map((tier) => Number(tier.afterDays))).size !==
+        tiers.length);
   const penaltyValid =
     !penaltyEnabled ||
     (graceDays >= 0 &&
@@ -271,7 +282,10 @@ export function AddDebtPage() {
       ...current,
       {
         id: createId("tier"),
-        afterDays: String(Math.max(1, ...current.map((tier) => Number(tier.afterDays) || 0)) + 1),
+        afterDays: String(
+          Math.max(1, ...current.map((tier) => Number(tier.afterDays) || 0)) +
+            1,
+        ),
         amount: 0,
       },
     ]);
@@ -393,11 +407,8 @@ export function AddDebtPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg pt-[calc(4rem+env(safe-area-inset-top))] pb-8 space-y-4">
-      <PageBackHeader
-        title="Tambah Utang"
-        onBack={() => navigate("/debts")}
-      />
+    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
+      <PageBackHeader title="Tambah Utang" onBack={() => navigate("/debts")} />
 
       <form
         noValidate
@@ -502,10 +513,7 @@ export function AddDebtPage() {
           </p>
 
           {fees.map((fee) => (
-            <div
-              key={fee.id}
-              className="space-y-3 rounded-xl bg-bg p-3"
-            >
+            <div key={fee.id} className="space-y-3 rounded-xl bg-bg p-3">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[10px] font-semibold text-neutral-dark">
                   Rincian potongan
@@ -905,7 +913,9 @@ export function AddDebtPage() {
                       Denda per hari
                     </label>
                     <div className="flex items-center rounded-xl border border-border bg-bg px-3">
-                      <span className="mr-2 text-xs text-neutral-muted">Rp</span>
+                      <span className="mr-2 text-xs text-neutral-muted">
+                        Rp
+                      </span>
                       <input
                         {...moneyInput(dailyPenalty, setDailyPenalty)}
                         aria-label="Denda per hari"
@@ -919,7 +929,9 @@ export function AddDebtPage() {
                       Batas maksimum (opsional)
                     </label>
                     <div className="flex items-center rounded-xl border border-border bg-bg px-3">
-                      <span className="mr-2 text-xs text-neutral-muted">Rp</span>
+                      <span className="mr-2 text-xs text-neutral-muted">
+                        Rp
+                      </span>
                       <input
                         {...moneyInput(
                           maximumDailyPenalty,

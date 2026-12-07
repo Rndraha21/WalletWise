@@ -489,7 +489,7 @@ export function AddTransactionPage() {
         : false;
 
   return (
-    <div className="min-h-screen pt-[calc(4rem+env(safe-area-inset-top))] space-y-4">
+    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
       <PageBackHeader title="Catat Transaksi" onBack={handleBackRequest} />
 
       <form onSubmit={handleSubmit} className="space-y-4 pb-8" noValidate>

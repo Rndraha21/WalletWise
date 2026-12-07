@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Camera, Pencil, Plus, Trash2 } from "lucide-react";
-import {
-  getUserProfile,
-  saveUserProfile,
-  type UserProfile,
-} from "../db";
+import { getUserProfile, saveUserProfile, type UserProfile } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
 import { compressImageToDataUrl } from "../utils/image";
 import {
@@ -47,9 +43,7 @@ export function SettingsPage() {
   const [profileError, setProfileError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
 
-  const [categories, setCategories] = useState(
-    initialCategoryData.categories,
-  );
+  const [categories, setCategories] = useState(initialCategoryData.categories);
   const [categoryName, setCategoryName] = useState("");
   const [categoryKind, setCategoryKind] = useState<CategoryKind>("expense");
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
@@ -67,8 +61,7 @@ export function SettingsPage() {
     (category) =>
       category.id !== editingCategoryId &&
       category.kind === categoryKind &&
-      category.name.trim().toLowerCase() ===
-        categoryName.trim().toLowerCase(),
+      category.name.trim().toLowerCase() === categoryName.trim().toLowerCase(),
   );
   const isCategoryFormValid =
     isCategoryNameValid && !duplicateCategory && !categoryStorageError;
@@ -219,7 +212,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg pt-[calc(4rem+env(safe-area-inset-top))] pb-8 space-y-4">
+    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
       <PageBackHeader title="Pengaturan" onBack={() => navigate("/")} />
 
       <section className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-4">

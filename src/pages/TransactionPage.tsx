@@ -80,9 +80,7 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
 
   const monthlySummary = useMemo(() => {
     const income = monthTransactions
-      .filter(
-        (t) => t.type === "income" && !isDebtDisbursementMovement(t),
-      )
+      .filter((t) => t.type === "income" && !isDebtDisbursementMovement(t))
       .reduce((sum, t) => sum + t.amount, 0);
     const expense = monthTransactions
       .filter((t) => t.type === "expense")
@@ -149,7 +147,7 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
   }
 
   return (
-    <div className="min-h-screen pt-[calc(4rem+env(safe-area-inset-top))] space-y-4">
+    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
       <PageBackHeader title="Transaksi" onBack={() => navigate("/")} />
 
       <TransactionFilterBar

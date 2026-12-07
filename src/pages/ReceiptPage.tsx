@@ -119,10 +119,7 @@ export function ReceiptPage() {
   );
   const amountToSave =
     editValues.items.length > 0
-      ? editValues.items.reduce(
-          (sum, item) => sum + item.qty * item.price,
-          0,
-        )
+      ? editValues.items.reduce((sum, item) => sum + item.qty * item.price, 0)
       : editValues.amount;
   const availableBalance =
     transaction && selectedWallet
@@ -332,7 +329,7 @@ export function ReceiptPage() {
   }
 
   return (
-    <div className="min-h-screen pt-[calc(4rem+env(safe-area-inset-top))] space-y-4">
+    <div className="h-auto bg-bg pt-[env(safe-area-inset-top)] space-y-4">
       <PageBackHeader
         title="Detail Struk"
         onBack={handleBackRequest}
