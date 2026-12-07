@@ -1,7 +1,10 @@
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentType,
+  type ReactNode,
   type SVGProps,
 } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -66,14 +69,15 @@ const navItems: NavItem[] = [
   },
 ];
 
-const swipeRoutes = ["/", "/transactions", "/wallets", "/debts"];
+const swipeRoutes = ["/", "/transactions", "/wallets", "/debts"] as const;
+type SwipeRoute = (typeof swipeRoutes)[number];
 const MIN_SWIPE_DISTANCE = 64;
+const GESTURE_LOCK_DISTANCE = 8;
 
 function shouldIgnoreSwipe(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return true;
-  const isSwipeAllowed = target.closest("[data-swipe-allow]");
+  if (target.closest("[data-swipe-allow]")) return false;
   if (
-    !isSwipeAllowed &&
     target.closest(
       "a, button, input, textarea, select, [role='button'], [data-swipe-ignore]",
     )
@@ -98,87 +102,119 @@ function shouldIgnoreSwipe(target: EventTarget | null): boolean {
   return false;
 }
 
-export function MobileLayout() {
+function getTrackRoutes(route: SwipeRoute): (SwipeRoute | null)[] {
+  const index = swipeRoutes.indexOf(route);
+  return [
+    swipeRoutes[index - 1] ?? null,
+    route,
+    swipeRoutes[index + 1] ?? null,
+  ];
+}
+
+interface MobileLayoutProps {
+  swipePages: Record<SwipeRoute, ReactNode>;
+}
+
+export function MobileLayout({ swipePages }: MobileLayoutProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const keyboardOpen = useKeyboardOpen();
-  const outletRef = useRef<HTMLDivElement>(null);
-  const swipeSnapshotRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const swipeOffsetRef = useRef(0);
+  const pendingOffsetRef = useRef<number | null>(null);
+  const moveFrameRef = useRef<number | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
+  const [trackRoutes, setTrackRoutes] = useState<(SwipeRoute | null)[]>(() =>
+    getTrackRoutes(swipeRoutes.includes(pathname as SwipeRoute) ? pathname as SwipeRoute : "/"),
+  );
   const swipeStart = useRef<{
     x: number;
     y: number;
+    baseOffset: number;
     startedOnSwipeAllowed: boolean;
+    lastX: number;
+    lastTime: number;
+    velocityX: number;
   } | null>(null);
+  const gestureDirectionRef = useRef<"horizontal" | "vertical" | null>(null);
   const pendingSwipe = useRef<{
-    route: string;
+    route: SwipeRoute;
     direction: -1 | 1;
-    startOffset: number;
+    duration: number;
   } | null>(null);
   const suppressClickUntil = useRef(0);
 
+  const setTrackOffset = useCallback((offset: number) => {
+    swipeOffsetRef.current = offset;
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translate3d(${offset}px, 0, 0)`;
+    }
+  }, []);
+
+  const cancelTrackAnimation = useCallback(() => {
+    if (animationFrameRef.current !== null) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+    if (moveFrameRef.current !== null) {
+      cancelAnimationFrame(moveFrameRef.current);
+      moveFrameRef.current = null;
+    }
+    pendingOffsetRef.current = null;
+  }, []);
+
+  const animateTrackTo = useCallback(
+    (target: number, onComplete?: () => void, duration = 420) => {
+      cancelTrackAnimation();
+      const start = swipeOffsetRef.current;
+      const startedAt = performance.now();
+
+      const frame = (now: number) => {
+        const progress = Math.min((now - startedAt) / duration, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+        setTrackOffset(start + (target - start) * easedProgress);
+
+        if (progress < 1 && Math.abs(target - swipeOffsetRef.current) > 0.5) {
+          animationFrameRef.current = requestAnimationFrame(frame);
+          return;
+        }
+
+        animationFrameRef.current = null;
+        setTrackOffset(target);
+        trackRef.current?.style.removeProperty("will-change");
+        onComplete?.();
+      };
+
+      animationFrameRef.current = requestAnimationFrame(frame);
+    },
+    [cancelTrackAnimation, setTrackOffset],
+  );
+
   useLayoutEffect(() => {
+    if (!swipeRoutes.includes(pathname as SwipeRoute)) {
+      cancelTrackAnimation();
+      pendingSwipe.current = null;
+      return;
+    }
+
+    const route = pathname as SwipeRoute;
     const pending = pendingSwipe.current;
-    if (!pending) return;
-    if (pending.route !== pathname) {
-      pendingSwipe.current = null;
-      swipeSnapshotRef.current?.replaceChildren();
-      swipeOffsetRef.current = 0;
-      if (outletRef.current) {
-        outletRef.current.style.transform = "translateX(0px)";
-      }
+    if (pending?.route === route) {
+      const width = trackRef.current?.parentElement?.clientWidth ?? window.innerWidth;
+      animateTrackTo(-width + pending.direction * width, () => {
+        setTrackRoutes(getTrackRoutes(route));
+        setTrackOffset(-width);
+        pendingSwipe.current = null;
+      }, pending.duration);
       return;
     }
 
-    const page = outletRef.current;
-    const snapshot = swipeSnapshotRef.current?.firstElementChild;
-    if (!(page instanceof HTMLElement) || !(snapshot instanceof HTMLElement)) {
-      pendingSwipe.current = null;
-      swipeSnapshotRef.current?.replaceChildren();
-      swipeOffsetRef.current = 0;
-      if (page) page.style.transform = "translateX(0px)";
-      return;
-    }
-
-    const width = window.innerWidth;
-    const incomingOffset = -pending.direction * width;
-    const duration = 280;
-    if (
-      typeof page.animate !== "function" ||
-      typeof snapshot.animate !== "function"
-    ) {
-      page.style.transform = "translateX(0px)";
-      pendingSwipe.current = null;
-      swipeOffsetRef.current = 0;
-      swipeSnapshotRef.current?.replaceChildren();
-      return;
-    }
-
-    page.style.transform = "translateX(0px)";
-
-    const incomingAnimation = page.animate(
-      [
-        { transform: `translateX(${incomingOffset}px)` },
-        { transform: "translateX(0px)" },
-      ],
-      { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-    snapshot.animate(
-      [
-        { transform: `translateX(${pending.startOffset}px)` },
-        { transform: `translateX(${pending.direction * width}px)` },
-      ],
-      { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-
-    incomingAnimation.onfinish = () => {
-      page.style.transform = "translateX(0px)";
-      incomingAnimation.cancel();
-      pendingSwipe.current = null;
-      swipeOffsetRef.current = 0;
-      swipeSnapshotRef.current?.replaceChildren();
-    };
-  }, [pathname]);
+    cancelTrackAnimation();
+    pendingSwipe.current = null;
+    setTrackRoutes(getTrackRoutes(route));
+    setTrackOffset(-(trackRef.current?.parentElement?.clientWidth ?? window.innerWidth));
+    trackRef.current?.style.removeProperty("will-change");
+  }, [pathname, animateTrackTo, cancelTrackAnimation, setTrackOffset]);
 
   const isAddRoute = pathname.startsWith("/add");
   const isReceiptRoute = pathname.startsWith("/receipt");
@@ -197,8 +233,9 @@ export function MobileLayout() {
   function handleTouchStart(event: React.TouchEvent<HTMLElement>) {
     if (
       pendingSwipe.current ||
+      animationFrameRef.current !== null ||
       event.touches.length !== 1 ||
-      !swipeRoutes.includes(pathname) ||
+      !swipeRoutes.includes(pathname as SwipeRoute) ||
       shouldIgnoreSwipe(event.target)
     ) {
       swipeStart.current = null;
@@ -206,100 +243,88 @@ export function MobileLayout() {
     }
 
     const touch = event.touches[0];
-    swipeOffsetRef.current = 0;
+    gestureDirectionRef.current = null;
     swipeStart.current = {
       x: touch.clientX,
       y: touch.clientY,
+      baseOffset: swipeOffsetRef.current,
       startedOnSwipeAllowed:
         event.target instanceof Element &&
         event.target.closest("[data-swipe-allow]") !== null,
+      lastX: touch.clientX,
+      lastTime: event.timeStamp,
+      velocityX: 0,
     };
   }
 
   function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
     const start = swipeStart.current;
     swipeStart.current = null;
-    if (!start || event.changedTouches.length !== 1) {
-      animateSwipeBack();
+    if (!start) {
+      return;
+    }
+    if (event.changedTouches.length !== 1) {
+      snapTrackBack();
       return;
     }
 
     const touch = event.changedTouches[0];
     const deltaX = touch.clientX - start.x;
-    const deltaY = touch.clientY - start.y;
+    const width =
+      trackRef.current?.parentElement?.clientWidth ?? window.innerWidth;
+    const enoughDistance = Math.abs(deltaX) >= Math.min(MIN_SWIPE_DISTANCE, width * 0.2);
+    const velocityFollowsSwipe =
+      Math.sign(start.velocityX) === Math.sign(deltaX);
+    const enoughVelocity =
+      velocityFollowsSwipe &&
+      Math.abs(start.velocityX) >= 0.45 &&
+      Math.abs(deltaX) >= 24;
     if (
-      Math.abs(deltaX) < MIN_SWIPE_DISTANCE ||
-      Math.abs(deltaX) < Math.abs(deltaY) * 1.25
+      gestureDirectionRef.current !== "horizontal" ||
+      (!enoughDistance && !enoughVelocity)
     ) {
-      animateSwipeBack();
+      snapTrackBack(start.baseOffset);
       return;
     }
 
-    const currentIndex = swipeRoutes.indexOf(pathname);
+    const currentIndex = swipeRoutes.indexOf(pathname as SwipeRoute);
     const direction = deltaX < 0 ? -1 : 1;
     const nextIndex = currentIndex - direction;
     const nextRoute = swipeRoutes[nextIndex];
     if (!nextRoute) {
-      animateSwipeBack();
+      snapTrackBack(start.baseOffset);
       return;
     }
 
     if (start.startedOnSwipeAllowed) {
       suppressClickUntil.current = Date.now() + 500;
     }
-    const snapshotHost = swipeSnapshotRef.current;
-    const currentPage = outletRef.current;
-    if (!snapshotHost || !currentPage) {
-      animateSwipeBack();
-      return;
-    }
-
-    const displayedOffset = swipeOffsetRef.current;
-    const snapshot = currentPage.cloneNode(true) as HTMLDivElement;
-    snapshot.style.position = "absolute";
-    snapshot.style.inset = "0";
-    snapshot.style.width = "100%";
-    snapshot.style.transform = `translateX(${displayedOffset}px)`;
-    snapshot.style.transition = "none";
-    snapshot.style.pointerEvents = "none";
-    snapshotHost.replaceChildren(snapshot);
-
-    pendingSwipe.current = {
-      route: nextRoute,
-      direction,
-      startOffset: displayedOffset,
-    };
-    const incomingOffset = -direction * window.innerWidth;
-    swipeOffsetRef.current = incomingOffset;
-    currentPage.style.transform = `translateX(${incomingOffset}px)`;
+    const currentOffset = pendingOffsetRef.current ?? swipeOffsetRef.current;
+    setTrackOffset(currentOffset);
+    const duration = Math.max(
+      240,
+      420 - Math.min(180, Math.abs(start.velocityX) * 180),
+    );
+    pendingSwipe.current = { route: nextRoute, direction, duration };
     navigate(nextRoute, { replace: true });
   }
 
-  function animateSwipeBack() {
-    const page = outletRef.current;
-    const offset = swipeOffsetRef.current;
-    swipeStart.current = null;
-
-    if (!page || offset === 0) return;
-
-    if (typeof page.animate !== "function") {
-      page.style.transform = "translateX(0px)";
-      swipeOffsetRef.current = 0;
-      return;
+  function snapTrackBack(
+    target = -(trackRef.current?.parentElement?.clientWidth ?? window.innerWidth),
+  ) {
+    const offset = pendingOffsetRef.current ?? swipeOffsetRef.current;
+    if (moveFrameRef.current !== null) {
+      cancelAnimationFrame(moveFrameRef.current);
+      moveFrameRef.current = null;
     }
-
-    const animation = page.animate(
-      [
-        { transform: `translateX(${offset}px)` },
-        { transform: "translateX(0px)" },
-      ],
-      { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-    );
-    animation.onfinish = () => {
-      page.style.transform = "translateX(0px)";
-      animation.cancel();
-      swipeOffsetRef.current = 0;
-    };
+    pendingOffsetRef.current = null;
+    setTrackOffset(offset);
+    if (offset !== target) {
+      trackRef.current?.style.setProperty("will-change", "transform");
+      animateTrackTo(target);
+    } else {
+      trackRef.current?.style.removeProperty("will-change");
+    }
   }
 
   function handleClickCapture(event: React.MouseEvent<HTMLElement>) {
@@ -322,15 +347,55 @@ export function MobileLayout() {
     const touch = event.touches[0];
     const deltaX = touch.clientX - start.x;
     const deltaY = touch.clientY - start.y;
-    if (Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
-      const offset = Math.max(
-        -window.innerWidth,
-        Math.min(window.innerWidth, deltaX),
-      );
-      swipeOffsetRef.current = offset;
-      if (outletRef.current) {
-        outletRef.current.style.transform = `translateX(${offset}px)`;
+    if (!gestureDirectionRef.current) {
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < GESTURE_LOCK_DISTANCE) {
+        return;
       }
+      if (Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+        gestureDirectionRef.current = "horizontal";
+        trackRef.current?.style.setProperty("will-change", "transform");
+      } else if (Math.abs(deltaY) > Math.abs(deltaX) * 1.15) {
+        gestureDirectionRef.current = "vertical";
+        swipeStart.current = null;
+        return;
+      } else {
+        return;
+      }
+    }
+
+    if (gestureDirectionRef.current !== "horizontal") return;
+    event.preventDefault();
+
+    const now = event.timeStamp;
+    const elapsed = now - start.lastTime;
+    if (elapsed > 0) {
+      start.velocityX = (touch.clientX - start.lastX) / elapsed;
+    }
+    start.lastX = touch.clientX;
+    start.lastTime = now;
+
+    const width =
+      trackRef.current?.parentElement?.clientWidth ?? window.innerWidth;
+    const currentIndex = swipeRoutes.indexOf(pathname as SwipeRoute);
+    const swipeDirection = deltaX < 0 ? -1 : 1;
+    const hasNeighbor = Boolean(swipeRoutes[currentIndex - swipeDirection]);
+    const dragOffset = hasNeighbor
+      ? deltaX
+      : Math.sign(deltaX) * Math.min(Math.abs(deltaX) * 0.22, 72);
+    const offset = Math.max(
+      -2 * width,
+      Math.min(0, start.baseOffset + dragOffset),
+    );
+
+    pendingOffsetRef.current = offset;
+    if (moveFrameRef.current === null) {
+      moveFrameRef.current = requestAnimationFrame(() => {
+        moveFrameRef.current = null;
+        if (pendingOffsetRef.current !== null) {
+          setTrackOffset(pendingOffsetRef.current);
+          pendingOffsetRef.current = null;
+        }
+      });
     }
   }
 
@@ -339,21 +404,34 @@ export function MobileLayout() {
       <BackButtonHandler />
       <main
         className="flex-1 overflow-x-clip pb-24 px-4 pt-4"
+        style={{ touchAction: "pan-y" }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onClickCapture={handleClickCapture}
-        onTouchCancel={animateSwipeBack}
+        onTouchCancel={() => snapTrackBack()}
       >
-        <div className="relative">
-          <div
-            ref={swipeSnapshotRef}
-            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
-          />
-          <div ref={outletRef} style={{ transform: "translateX(0px)" }}>
-            <Outlet />
+        {swipeRoutes.includes(pathname as SwipeRoute) ? (
+          <div className="relative overflow-hidden">
+            <div
+              ref={trackRef}
+              className="flex w-full"
+              style={{ transform: "translate3d(0, 0, 0)" }}
+            >
+              {trackRoutes.map((route, index) => (
+                <div
+                  key={route ?? `empty-${index}`}
+                  className="w-full shrink-0"
+                  style={{ touchAction: "pan-y" }}
+                >
+                  {route ? swipePages[route] : null}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <Outlet />
+        )}
       </main>
       {!hideBottomBar && (
         <nav

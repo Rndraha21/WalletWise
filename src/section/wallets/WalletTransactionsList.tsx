@@ -73,6 +73,7 @@ export function WalletTransactionsList({
                 onClick={() =>
                   navigate(`/receipt/${tx.id}`, { state: { transaction: tx } })
                 }
+                data-swipe-allow
                 className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-bg/60 transition-colors"
               >
                 <div className="min-w-0 space-y-0.5">

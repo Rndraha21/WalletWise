@@ -51,8 +51,7 @@ function InfoRow({
 export function WalletDetailPage() {
   const { walletId } = useParams<{ walletId: string }>();
   const navigate = useNavigate();
-  const [wallet, setWallet] = useState<WalletWithBalance | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [wallet, setWallet] = useState<WalletWithBalance | null>();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editType, setEditType] = useState<Wallet["type"]>("bank");
@@ -74,8 +73,10 @@ export function WalletDetailPage() {
       .then((list) => {
         if (active) setWallet(list.find((w) => w.id === walletId) ?? null);
       })
-      .catch((err) => console.error("Gagal memuat detail dompet:", err))
-      .finally(() => active && setLoading(false));
+      .catch((err) => {
+        console.error("Gagal memuat detail dompet:", err);
+        if (active) setWallet(null);
+      });
     return () => {
       active = false;
     };
@@ -209,11 +210,7 @@ export function WalletDetailPage() {
         }
       />
 
-      {loading ? (
-        <div className="rounded-2xl bg-surface border border-border p-5 text-xs text-neutral-muted">
-          Memuat...
-        </div>
-      ) : !wallet ? (
+      {wallet === undefined ? null : !wallet ? (
         <div className="rounded-2xl bg-surface border border-border p-5 text-xs text-neutral-muted text-center">
           Dompet tidak ditemukan.
         </div>

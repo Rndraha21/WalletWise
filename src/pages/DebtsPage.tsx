@@ -278,7 +278,6 @@ export function DebtsPage() {
   const [fees, setFees] = useState<DebtFee[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [filter, setFilter] = useState<DebtFilter>("all");
   const [repayment, setRepayment] = useState<RepaymentForm | null>(null);
@@ -309,8 +308,6 @@ export function DebtsPage() {
     } catch (err) {
       console.error("Gagal memuat data utang:", err);
       setLoadError("Data utang gagal dimuat. Coba muat ulang halaman.");
-    } finally {
-      setLoading(false);
     }
   }, []);
 
@@ -338,11 +335,7 @@ export function DebtsPage() {
         if (active) {
           setLoadError("Data utang gagal dimuat. Coba muat ulang halaman.");
         }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
-
     return () => {
       active = false;
     };
@@ -622,7 +615,6 @@ export function DebtsPage() {
           <button
             type="button"
             onClick={() => {
-              setLoading(true);
               void loadData();
             }}
             className="mt-2 font-semibold underline"
@@ -640,12 +632,7 @@ export function DebtsPage() {
         </p>
       )}
 
-      {loading && debtSummaries.length === 0 ? (
-        <div className="rounded-2xl bg-surface border border-border p-5 text-xs text-neutral-muted">
-          Memuat utang...
-        </div>
-      ) : (
-        <>
+      <>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-primary p-4 text-white shadow-sm">
               <div className="flex items-center gap-2 text-white/80">
@@ -1216,8 +1203,7 @@ export function DebtsPage() {
               })
             )}
           </section>
-        </>
-      )}
+      </>
 
       {debtToDelete && (
         <div
