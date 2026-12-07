@@ -1,0 +1,102 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { Transaction } from "../../db";
+import {
+  formatRupiah,
+  isWalletTransferMovement,
+} from "../../utils/transactionFormat";
+import { formatReceiptDateTime } from "../../utils/receiptPage";
+
+type WalletTxFilter = "all" | "cashflow" | "transfer";
+
+interface WalletTransactionsListProps {
+  walletName: string;
+  transactions: Transaction[];
+}
+
+export function WalletTransactionsList({
+  walletName,
+  transactions,
+}: WalletTransactionsListProps) {
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState<WalletTxFilter>("all");
+
+  const visibleTx = transactions.filter((tx) => {
+    if (filter === "cashflow") return !isWalletTransferMovement(tx);
+    if (filter === "transfer") return isWalletTransferMovement(tx);
+    return true;
+  });
+
+  return (
+    <section className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-xs font-semibold text-neutral-dark truncate">
+          Riwayat {walletName || "Dompet"} ({visibleTx.length})
+        </h3>
+      </div>
+      <div className="flex items-center gap-1 rounded-xl bg-bg p-1 border border-border/70 text-[11px] font-semibold">
+        {(
+          [
+            { id: "all", label: "Semua" },
+            { id: "cashflow", label: "Arus Kas" },
+            { id: "transfer", label: "Transfer" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setFilter(tab.id)}
+            className={`px-2 py-1 rounded-lg transition-colors ${
+              filter === tab.id
+                ? "bg-surface text-neutral-dark shadow-2xs"
+                : "text-neutral-muted hover:text-neutral-dark"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {visibleTx.length === 0 ? (
+        <p className="py-6 text-center text-xs text-neutral-muted">
+          Belum ada riwayat transaksi untuk dompet ini.
+        </p>
+      ) : (
+        <div className="divide-y divide-border/70">
+          {visibleTx.map((tx) => {
+            const isIncome = tx.type === "income";
+            const sign = isIncome ? "+" : "-";
+            return (
+              <button
+                key={tx.id}
+                type="button"
+                onClick={() =>
+                  navigate(`/receipt/${tx.id}`, { state: { transaction: tx } })
+                }
+                className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-bg/60 transition-colors"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <p className="text-xs font-semibold text-neutral-dark truncate">
+                    {tx.title}
+                  </p>
+                  <p className="text-[11px] text-neutral-muted truncate">
+                    {tx.category} • {formatReceiptDateTime(tx.createdAt)}
+                  </p>
+                </div>
+
+                <span
+                  className={`text-xs font-bold tabular-nums shrink-0 ${
+                    isIncome ? "text-primary" : "text-danger"
+                  }`}
+                >
+                  {sign}
+                  {formatRupiah(tx.amount)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

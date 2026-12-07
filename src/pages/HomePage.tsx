@@ -1,0 +1,183 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { BalanceCardSection } from "../section/home/BalanceCard";
+import { HeaderSection } from "../section/home/Header";
+import { HomeQuickTour, type QuickTourStep } from "../components/HomeQuickTour";
+
+import {
+  getAllTransactions,
+  getWalletsWithSummary,
+  type Transaction,
+  type UserProfile,
+} from "../db";
+
+import { RecentTransactionsSection } from "../section/home/RecentTransactionsSection";
+
+import {
+  getCachedTransactions,
+  getCachedWallets,
+  setCachedTransactions,
+  setCachedWallets,
+} from "../utils/dataCache";
+import {
+  isDebtDisbursementMovement,
+  isWalletTransferMovement,
+} from "../utils/transactionFormat";
+
+interface HomePageProps {
+  profile: UserProfile;
+  runTour: boolean;
+  onFinishTour: () => void;
+}
+
+export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
+  const [transactions, setTransactions] = useState<Transaction[]>(() =>
+    getCachedTransactions(),
+  );
+
+  const [balance, setBalance] = useState<number>(() =>
+    getCachedWallets().reduce(
+      (sum, wallet) => sum + Number(wallet.balance ?? 0),
+      0,
+    ),
+  );
+
+  const [steps, setSteps] = useState<QuickTourStep[]>([]);
+
+  const headerRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([getAllTransactions(), getWalletsWithSummary()])
+      .then(([txs, wallets]) => {
+        if (!active) return;
+
+        setCachedTransactions(txs);
+        setCachedWallets(wallets);
+
+        setTransactions(txs);
+
+        const totalBalance = wallets.reduce(
+          (sum, wallet) => sum + Number(wallet.balance ?? 0),
+          0,
+        );
+
+        setBalance(totalBalance);
+      })
+      .catch((err) => {
+        console.error("Gagal load data beranda:", err);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Konfigurasi Quick Tour
+  useEffect(() => {
+    if (!runTour) return;
+
+    const addButtonEl = document.querySelector<HTMLElement>(
+      '[data-tour="add-btn"]',
+    );
+
+    const navBarEl = document.querySelector<HTMLElement>(
+      '[data-tour="bottom-nav"]',
+    );
+
+    const tourItems: QuickTourStep[] = [
+      {
+        id: "header",
+        title: "Sapaan Harian",
+        description:
+          "Nama profil yang baru Anda set muncul di bagian atas beranda.",
+        target: headerRef.current,
+      },
+      {
+        id: "balance",
+        title: "Kartu Saldo & Arus Kas",
+        description:
+          "Pantau total saldo, pemasukan, dan pengeluaran dari seluruh wallet.",
+        target: cardRef.current,
+      },
+      ...(addButtonEl
+        ? [
+          {
+            id: "add",
+            title: "Tambah Transaksi Baru",
+            description:
+              "Tekan tombol utama ini tiap kali ada pemasukan atau pengeluaran.",
+            target: addButtonEl,
+          },
+        ]
+        : []),
+      ...(navBarEl
+        ? [
+          {
+            id: "nav",
+            title: "Menu Navigasi Bawah",
+            description: "Klik navigasi di bawah buat pindah halaman.",
+            target: navBarEl,
+          },
+        ]
+        : []),
+    ].filter((item) => item.target !== null);
+
+    setSteps(tourItems);
+  }, [runTour]);
+
+  const recentTransactions = useMemo(
+    () =>
+      transactions.filter(
+        (transaction) => !isWalletTransferMovement(transaction),
+      ),
+    [transactions],
+  );
+  const cashflowTransactions = useMemo(
+    () => recentTransactions.filter((transaction) => !isDebtDisbursementMovement(transaction)),
+    [recentTransactions],
+  );
+
+  // Hitung total pemasukan
+  const income = cashflowTransactions
+    .filter((transaction) => transaction.type === "income")
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
+
+  // Hitung total pengeluaran
+  const expense = cashflowTransactions
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
+
+  return (
+    <div className="flex flex-col">
+      {/* Header */}
+      <div ref={headerRef}>
+        <HeaderSection name={profile.name} avatar={profile.avatar} />
+      </div>
+
+      {/* Balance Card */}
+      <div ref={cardRef}>
+        <BalanceCardSection
+          balance={balance}
+          income={income}
+          expense={expense}
+        />
+      </div>
+
+      {/* Recent Transactions */}
+      <RecentTransactionsSection
+        transactions={recentTransactions}
+        limit={5}
+      />
+
+      {/* Quick Tour */}
+      <HomeQuickTour
+        steps={steps}
+        open={runTour && steps.length > 0}
+        onFinish={onFinishTour}
+      />
+    </div>
+  );
+}
