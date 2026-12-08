@@ -17,6 +17,7 @@ import { ReceiptPaper } from "../components/ReceiptPaper";
 import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { invalidateDataCache } from "../utils/dataCache";
 import { getCustomCategories } from "../utils/customCategories";
+import { getTransactionCategoryId } from "../utils/transactionCategories";
 import {
   createReceiptItem,
   getReceiptCategoryForType,
@@ -272,12 +273,22 @@ export function ReceiptPage() {
       const chosenWallet = wallets.find(
         (wallet) => wallet.id === value.walletId,
       );
+      const category = value.category || transaction.category;
       const updatedTransaction: Transaction = {
         ...transaction,
         title: value.title,
         amount: value.amount,
         type: value.type,
-        category: value.category || transaction.category,
+        category,
+        categoryId:
+          category === transaction.category && value.type === transaction.type
+            ? transaction.categoryId ??
+              getTransactionCategoryId(
+                category,
+                value.type,
+                customCategories,
+              )
+            : getTransactionCategoryId(category, value.type, customCategories),
         walletId: chosenWallet?.id ?? transaction.walletId,
         paymentMethod: chosenWallet?.name ?? transaction.paymentMethod,
         note: value.note,

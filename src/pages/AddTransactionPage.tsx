@@ -33,6 +33,12 @@ import {
   getCustomCategories,
   saveCustomCategories,
 } from "../utils/customCategories";
+import {
+  createCategoryId,
+  DEFAULT_CATEGORY_IDS,
+  getTransactionCategoryId,
+  SYSTEM_CATEGORY_IDS,
+} from "../utils/transactionCategories";
 
 function formatLocalDateInput(date: Date): string {
   const year = date.getFullYear();
@@ -53,7 +59,15 @@ export function AddTransactionPage() {
   // Transaction
   const [kind, setKind] = useState<TransactionKind>("income");
   const [amount, setAmount] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState("Makanan");
+  const [selectedCategory, setSelectedCategory] = useState<{
+    id: string | null;
+    name: string;
+    kind: "expense" | "income";
+  }>({
+    id: DEFAULT_CATEGORY_IDS.income.salary,
+    name: "Gaji",
+    kind: "income",
+  });
 
   const [showCancelModal, setShowCancelModal] = useState(false);
 
@@ -142,9 +156,17 @@ export function AddTransactionPage() {
     setFormError("");
 
     if (nextKind === "income") {
-      setSelectedCategory("Gaji");
+      setSelectedCategory({
+        id: DEFAULT_CATEGORY_IDS.income.salary,
+        name: "Gaji",
+        kind: "income",
+      });
     } else if (nextKind === "expense") {
-      setSelectedCategory("Makanan");
+      setSelectedCategory({
+        id: DEFAULT_CATEGORY_IDS.expense.food,
+        name: "Makanan",
+        kind: "expense",
+      });
     } else if (nextKind === "transfer" && wallets.length >= 2) {
       if (!sourceWalletId) setSourceWalletId(wallets[0].id);
       if (!targetWalletId || targetWalletId === sourceWalletId) {
@@ -163,32 +185,32 @@ export function AddTransactionPage() {
   }
 
   // Add custom category
-  function handleAddCustomCategory(name: string) {
+  function handleAddCustomCategory(name: string): CustomCategoryItem | null {
     const targetKind = kind === "income" ? "income" : "expense";
 
-    const exists = customCategories.some(
+    const exists = customCategories.find(
       (category) =>
         category.kind === targetKind &&
         category.name.toLowerCase() === name.toLowerCase(),
     );
 
-    if (exists) return;
+    if (exists) return exists;
 
-    const updated: CustomCategoryItem[] = [
-      ...customCategories,
-      {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-        name,
-        kind: targetKind,
-      },
-    ];
+    const newCategory: CustomCategoryItem = {
+      id: createCategoryId(),
+      name,
+      kind: targetKind,
+    };
+    const updated = [...customCategories, newCategory];
 
     try {
       saveCustomCategories(updated);
       setCustomCategories(updated);
+      return newCategory;
     } catch (error) {
       console.error("Gagal menyimpan kategori kustom:", error);
       setFormError("Gagal menyimpan kategori kustom. Coba lagi.");
+      return null;
     }
   }
 
@@ -254,7 +276,11 @@ export function AddTransactionPage() {
 
       // kategori hanya untuk struk belanja di tab Pengeluaran
       if (kind === "expense" && r.category) {
-        setSelectedCategory(r.category);
+        setSelectedCategory({
+          id: getTransactionCategoryId(r.category, "expense", customCategories),
+          name: r.category,
+          kind: "expense",
+        });
       }
     }
 
@@ -294,6 +320,14 @@ export function AddTransactionPage() {
 
     if (amount <= 0 || submitting) return;
     if (!dateInput || !timeInput) return;
+    if (
+      kind !== "transfer" &&
+      (!selectedCategory.id ||
+        selectedCategory.kind !== (kind === "income" ? "income" : "expense"))
+    ) {
+      setFormError("Pilih kategori yang tersedia sebelum menyimpan.");
+      return;
+    }
 
     const transactionDate = new Date(`${dateInput}T${timeInput}:00`);
     if (Number.isNaN(transactionDate.getTime())) {
@@ -349,6 +383,7 @@ export function AddTransactionPage() {
           amount,
           type: "expense",
           category: "Transfer",
+          categoryId: SYSTEM_CATEGORY_IDS.transfer,
           paymentMethod: sourceWallet.name,
           note: `[Transfer]${noteText ? ` ${noteText}` : ""}`,
           createdAt: isoDate,
@@ -363,6 +398,7 @@ export function AddTransactionPage() {
           amount,
           type: "income",
           category: "Transfer",
+          categoryId: SYSTEM_CATEGORY_IDS.transfer,
           paymentMethod: targetWallet.name,
           note: `[Transfer]${noteText ? ` ${noteText}` : ""}`,
           createdAt: isoDate,
@@ -381,6 +417,7 @@ export function AddTransactionPage() {
             amount: cleanFee,
             type: "expense",
             category: "Biaya Admin",
+            categoryId: SYSTEM_CATEGORY_IDS.transferFee,
             paymentMethod: sourceWallet.name,
             note: noteText,
             createdAt: isoDate,
@@ -425,7 +462,7 @@ export function AddTransactionPage() {
       const titleFallback =
         cleanItems.length > 0
           ? cleanItems.map((item) => item.name).join(", ")
-          : noteText || selectedCategory;
+          : noteText || selectedCategory.name;
 
       const payload: Transaction = {
         id: transactionId,
@@ -433,7 +470,8 @@ export function AddTransactionPage() {
         title: titleFallback,
         amount,
         type: kind === "income" ? "income" : "expense",
-        category: selectedCategory,
+        category: selectedCategory.name,
+        categoryId: selectedCategory.id,
         paymentMethod: chosenWallet?.name || "Tunai",
         note: noteText,
         createdAt: isoDate,
@@ -523,8 +561,8 @@ export function AddTransactionPage() {
         {!isTransfer && (
           <CategoryPickerGrid
             kind={kind}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
+            selectedCategoryId={selectedCategory.id}
+            onSelectCategory={(category) => setSelectedCategory(category)}
             customCategories={customCategories}
             onAddCustomCategory={handleAddCustomCategory}
           />

@@ -96,8 +96,8 @@ function queueDebtFeeInsert(tx: SqlTransaction, fee: DebtFee) {
 
 function queueTransactionInsert(tx: SqlTransaction, item: Transaction) {
   tx.executeSql(
-    `INSERT INTO transactions (id, walletId, title, type, amount, category, paymentMethod, note, createdAt, debtId, debtMovementType, debtFeeId)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO transactions (id, walletId, title, type, amount, category, categoryId, paymentMethod, note, createdAt, debtId, debtMovementType, debtFeeId)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       item.id,
       item.walletId,
@@ -105,6 +105,7 @@ function queueTransactionInsert(tx: SqlTransaction, item: Transaction) {
       item.type,
       item.amount,
       item.category,
+      item.categoryId ?? null,
       item.paymentMethod,
       item.note,
       item.createdAt,

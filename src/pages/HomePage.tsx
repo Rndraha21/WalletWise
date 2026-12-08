@@ -85,6 +85,10 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
       '[data-tour="add-btn"]',
     );
 
+    const settingsButtonEl = document.querySelector<HTMLElement>(
+      '[aria-label="Buka pengaturan"]',
+    );
+
     const navBarEl = document.querySelector<HTMLElement>(
       '[data-tour="bottom-nav"]',
     );
@@ -97,6 +101,17 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
           "Nama profil yang baru Anda set muncul di bagian atas beranda.",
         target: headerRef.current,
       },
+      ...(settingsButtonEl
+        ? [
+            {
+              id: "settings",
+              title: "Pengaturan",
+              description:
+                "Tekan avatar di kanan atas untuk membuka halaman pengaturan.",
+              target: settingsButtonEl,
+            },
+          ]
+        : []),
       {
         id: "balance",
         title: "Kartu Saldo & Arus Kas",

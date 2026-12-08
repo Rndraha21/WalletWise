@@ -14,6 +14,8 @@ import { AddWalletPage } from "./pages/AddWalletPage";
 import { DebtsPage } from "./pages/DebtsPage";
 import { AddDebtPage } from "./pages/AddDebtPage";
 import { BudgetPage } from "./pages/BudgetPage";
+import { AddBudgetPage } from "./pages/AddBudgetPage";
+import { CustomCategoriesPage } from "./pages/CustomCategoriesPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -62,11 +64,16 @@ export function App() {
           <Route path="/add" element={<AddTransactionPage />} />
           <Route path="/wallets" element={<WalletsPage />} />
           <Route path="/budget" element={<BudgetPage />} />
+          <Route path="/budget/add" element={<AddBudgetPage />} />
           <Route path="/add-wallet" element={<AddWalletPage />} />
           <Route path="/debts" element={<DebtsPage />} />
           <Route path="/debts/new" element={<AddDebtPage />} />
           <Route path="/debts/:id/edit" element={<AddDebtPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route
+            path="/settings/categories"
+            element={<CustomCategoriesPage />}
+          />
         </Route>
       </Routes>
     </HashRouter>

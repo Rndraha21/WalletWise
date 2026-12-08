@@ -2,6 +2,7 @@ import type {
   Debt,
   DebtFee,
   DebtInstallment,
+  MonthlyBudget,
   Transaction,
 } from "../db";
 import type { getWalletsWithSummary } from "../db";
@@ -9,6 +10,7 @@ import type { getWalletsWithSummary } from "../db";
 let transactionsCache: Transaction[] | null = null;
 let walletsCache: WalletSummary = [];
 let debtDataCache: CachedDebtData | null = null;
+const monthlyBudgetsCache = new Map<string, MonthlyBudget | null>();
 
 export interface CachedDebtData {
   debts: Debt[];
@@ -39,6 +41,19 @@ export function getCachedDebtData(): CachedDebtData | null {
 
 export function setCachedDebtData(data: CachedDebtData) {
   debtDataCache = data;
+}
+
+export function getCachedMonthlyBudget(
+  month: string,
+): MonthlyBudget | null | undefined {
+  return monthlyBudgetsCache.get(month);
+}
+
+export function setCachedMonthlyBudget(
+  month: string,
+  budget: MonthlyBudget | null,
+) {
+  monthlyBudgetsCache.set(month, budget);
 }
 
 export function invalidateDataCache() {

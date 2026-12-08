@@ -1,5 +1,7 @@
 import { getDb, runTx, type SqlResultSet } from "./core";
 import { DEBT_FEES_FALLBACK_KEY } from "./debts";
+import { getCustomCategories } from "../utils/customCategories";
+import { getTransactionCategoryName } from "../utils/transactionCategories";
 
 export type DebtMovementType =
   | "disbursement"
@@ -22,6 +24,7 @@ export interface Transaction {
   type: "income" | "expense";
   amount: number;
   category: string;
+  categoryId?: string | null;
   paymentMethod: string;
   note: string;
   createdAt: string;
@@ -38,6 +41,7 @@ interface TransactionRow {
   type: "income" | "expense";
   amount: number;
   category: string;
+  categoryId?: string | null;
   paymentMethod: string;
   note: string;
   createdAt: string;
@@ -61,6 +65,7 @@ export async function initTransactionsTable(): Promise<void> {
         type TEXT NOT NULL,
         amount INTEGER NOT NULL,
         category TEXT NOT NULL,
+        categoryId TEXT,
         paymentMethod TEXT NOT NULL,
         note TEXT,
         createdAt TEXT NOT NULL,
@@ -70,7 +75,12 @@ export async function initTransactionsTable(): Promise<void> {
       )`,
     );
 
-    for (const col of ["debtId", "debtMovementType", "debtFeeId"]) {
+    for (const col of [
+      "debtId",
+      "debtMovementType",
+      "debtFeeId",
+      "categoryId",
+    ]) {
       tx.executeSql(
         `ALTER TABLE transactions ADD COLUMN ${col} TEXT`,
         [],
@@ -94,9 +104,30 @@ export async function initTransactionsTable(): Promise<void> {
 }
 
 export async function getAllTransactions(): Promise<Transaction[]> {
+  function resolveCategoryNames(transactions: Transaction[]) {
+    if (!transactions.some((transaction) => transaction.categoryId)) {
+      return transactions;
+    }
+
+    const customCategories = getCustomCategories();
+    return transactions.map((transaction) => {
+      if (!transaction.categoryId) return transaction;
+      const currentName = getTransactionCategoryName(
+        transaction.categoryId,
+        customCategories,
+      );
+      return currentName
+        ? { ...transaction, category: currentName }
+        : transaction;
+    });
+  }
+
   const db = await getDb();
   if (!db) {
-    return JSON.parse(localStorage.getItem(TRANSACTIONS_FALLBACK_KEY) || "[]");
+    const transactions: Transaction[] = JSON.parse(
+      localStorage.getItem(TRANSACTIONS_FALLBACK_KEY) || "[]",
+    );
+    return resolveCategoryNames(transactions);
   }
 
   let txRows: TransactionRow[] = [];
@@ -143,10 +174,12 @@ export async function getAllTransactions(): Promise<Transaction[]> {
     itemsByTx.set(item.transactionId, existing);
   }
 
-  return txRows.map((row) => ({
-    ...row,
-    items: itemsByTx.get(row.id) ?? [],
-  }));
+  return resolveCategoryNames(
+    txRows.map((row) => ({
+      ...row,
+      items: itemsByTx.get(row.id) ?? [],
+    })),
+  );
 }
 
 export async function getTransactionsByWallet(
@@ -183,8 +216,8 @@ export async function insertTransaction(item: Transaction): Promise<void> {
 
   await runTx(db, (tx) => {
     tx.executeSql(
-      `INSERT INTO transactions (id, walletId, title, type, amount, category, paymentMethod, note, createdAt, debtId, debtMovementType, debtFeeId)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO transactions (id, walletId, title, type, amount, category, categoryId, paymentMethod, note, createdAt, debtId, debtMovementType, debtFeeId)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         normalizedTx.id,
         normalizedTx.walletId,
@@ -192,6 +225,7 @@ export async function insertTransaction(item: Transaction): Promise<void> {
         normalizedTx.type,
         normalizedTx.amount,
         normalizedTx.category,
+        normalizedTx.categoryId ?? null,
         normalizedTx.paymentMethod,
         normalizedTx.note,
         normalizedTx.createdAt,
@@ -256,7 +290,7 @@ export async function updateTransaction(item: Transaction): Promise<void> {
   await runTx(db, (tx) => {
     tx.executeSql(
       `UPDATE transactions
-       SET walletId = ?, title = ?, type = ?, amount = ?, category = ?, paymentMethod = ?, note = ?, createdAt = ?, debtId = ?, debtMovementType = ?, debtFeeId = ?
+       SET walletId = ?, title = ?, type = ?, amount = ?, category = ?, categoryId = ?, paymentMethod = ?, note = ?, createdAt = ?, debtId = ?, debtMovementType = ?, debtFeeId = ?
        WHERE id = ?`,
       [
         normalizedTx.walletId,
@@ -264,6 +298,7 @@ export async function updateTransaction(item: Transaction): Promise<void> {
         normalizedTx.type,
         normalizedTx.amount,
         normalizedTx.category,
+        normalizedTx.categoryId ?? null,
         normalizedTx.paymentMethod,
         normalizedTx.note,
         normalizedTx.createdAt,

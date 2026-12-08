@@ -68,13 +68,15 @@ export function MobileLayout() {
   const isDetailRoute = pathname.startsWith("/detail");
   const isAddWalletRoute = pathname.startsWith("/add-wallet");
   const isDebtFormRoute = pathname === "/debts/new";
+  const isBudgetFormRoute = pathname === "/budget/add";
   const hideBottomBar =
     isAddRoute ||
     keyboardOpen ||
     isReceiptRoute ||
     isDetailRoute ||
     isAddWalletRoute ||
-    isDebtFormRoute;
+    isDebtFormRoute ||
+    isBudgetFormRoute;
 
   return (
     <div className="min-h-dvh flex flex-col bg-bg">

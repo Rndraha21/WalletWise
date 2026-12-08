@@ -45,6 +45,7 @@ import {
   type PenaltyEstimate,
 } from "../utils/debtAccounting";
 import { formatRupiah } from "../utils/transactionFormat";
+import { SYSTEM_CATEGORY_IDS } from "../utils/transactionCategories";
 
 type DebtFilter = "all" | "unpaid" | "paid";
 
@@ -533,6 +534,7 @@ export function DebtsPage() {
       type: "expense",
       amount: repayment.amount,
       category: "Pembayaran Utang",
+      categoryId: SYSTEM_CATEGORY_IDS.debtRepayment,
       paymentMethod: selectedWallet.name,
       note: `Pembayaran utang: ${selectedDebt.title}`,
       createdAt: new Date().toISOString(),

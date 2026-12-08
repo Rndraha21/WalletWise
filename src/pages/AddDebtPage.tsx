@@ -25,6 +25,7 @@ import {
 } from "../section/addTransaction/TransactionAmount";
 import { invalidateDataCache } from "../utils/dataCache";
 import { formatRupiah } from "../utils/transactionFormat";
+import { SYSTEM_CATEGORY_IDS } from "../utils/transactionCategories";
 
 type Frequency = "weekly" | "biweekly" | "monthly";
 type PenaltyKind = "fixed" | "daily" | "tiered";
@@ -522,6 +523,7 @@ export function AddDebtPage() {
         type: "income",
         amount: netDisbursement,
         category: "Pencairan Utang",
+        categoryId: SYSTEM_CATEGORY_IDS.debtDisbursement,
         paymentMethod: disbursementWallet.name,
         note: `Pencairan bersih dari pinjaman ${debt.title}`,
         createdAt: previousDisbursement?.createdAt ?? now,
@@ -543,6 +545,7 @@ export function AddDebtPage() {
         type: "expense",
         amount: fee.amount,
         category: "Biaya Pinjaman",
+        categoryId: SYSTEM_CATEGORY_IDS.debtOriginationFee,
         paymentMethod: wallet.name,
         note: `Biaya awal untuk pinjaman ${debt.title}`,
         createdAt: previousFeeTransaction?.createdAt ?? now,

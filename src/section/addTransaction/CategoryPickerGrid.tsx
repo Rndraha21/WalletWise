@@ -24,6 +24,7 @@ import {
   TruckIcon as TruckSolid,
 } from "@heroicons/react/24/solid";
 import type { CustomCategoryItem } from "../../utils/transactionFormType";
+import { DEFAULT_CATEGORY_IDS } from "../../utils/transactionCategories";
 
 interface PresetCategory {
   id: string;
@@ -34,43 +35,43 @@ interface PresetCategory {
 
 const EXPENSE_PRIMARY_7: PresetCategory[] = [
   {
-    id: "Makanan",
+    id: DEFAULT_CATEGORY_IDS.expense.food,
     label: "Makanan",
     OutlineIcon: BanknotesIcon,
     SolidIcon: BanknotesSolid,
   },
   {
-    id: "Transport",
+    id: DEFAULT_CATEGORY_IDS.expense.transport,
     label: "Transport",
     OutlineIcon: TruckIcon,
     SolidIcon: TruckSolid,
   },
   {
-    id: "Belanja",
+    id: DEFAULT_CATEGORY_IDS.expense.shopping,
     label: "Belanja",
     OutlineIcon: ShoppingBagIcon,
     SolidIcon: ShoppingBagSolid,
   },
   {
-    id: "Tagihan",
+    id: DEFAULT_CATEGORY_IDS.expense.bills,
     label: "Tagihan",
     OutlineIcon: ReceiptPercentIcon,
     SolidIcon: ReceiptPercentSolid,
   },
   {
-    id: "Hiburan",
+    id: DEFAULT_CATEGORY_IDS.expense.entertainment,
     label: "Hiburan",
     OutlineIcon: FilmIcon,
     SolidIcon: FilmSolid,
   },
   {
-    id: "Kesehatan",
+    id: DEFAULT_CATEGORY_IDS.expense.health,
     label: "Kesehatan",
     OutlineIcon: HeartIcon,
     SolidIcon: HeartSolid,
   },
   {
-    id: "Pendidikan",
+    id: DEFAULT_CATEGORY_IDS.expense.education,
     label: "Pendidikan",
     OutlineIcon: AcademicCapIcon,
     SolidIcon: AcademicCapSolid,
@@ -79,43 +80,43 @@ const EXPENSE_PRIMARY_7: PresetCategory[] = [
 
 const INCOME_PRIMARY_7: PresetCategory[] = [
   {
-    id: "Gaji",
+    id: DEFAULT_CATEGORY_IDS.income.salary,
     label: "Gaji",
     OutlineIcon: BanknotesIcon,
     SolidIcon: BanknotesSolid,
   },
   {
-    id: "Proyek",
+    id: DEFAULT_CATEGORY_IDS.income.project,
     label: "Proyek",
     OutlineIcon: BriefcaseIcon,
     SolidIcon: BriefcaseSolid,
   },
   {
-    id: "Bonus",
+    id: DEFAULT_CATEGORY_IDS.income.bonus,
     label: "Bonus",
     OutlineIcon: ShoppingBagIcon,
     SolidIcon: ShoppingBagSolid,
   },
   {
-    id: "Dividen",
+    id: DEFAULT_CATEGORY_IDS.income.dividends,
     label: "Dividen",
     OutlineIcon: ReceiptPercentIcon,
     SolidIcon: ReceiptPercentSolid,
   },
   {
-    id: "Hibah",
+    id: DEFAULT_CATEGORY_IDS.income.grants,
     label: "Hibah",
     OutlineIcon: AcademicCapIcon,
     SolidIcon: AcademicCapSolid,
   },
   {
-    id: "Refund",
+    id: DEFAULT_CATEGORY_IDS.income.refund,
     label: "Refund",
     OutlineIcon: TruckIcon,
     SolidIcon: TruckSolid,
   },
   {
-    id: "Komisi",
+    id: DEFAULT_CATEGORY_IDS.income.commission,
     label: "Komisi",
     OutlineIcon: FilmIcon,
     SolidIcon: FilmSolid,
@@ -124,15 +125,15 @@ const INCOME_PRIMARY_7: PresetCategory[] = [
 
 interface CategoryPickerGridProps {
   kind: "expense" | "income";
-  selectedCategory: string;
-  onSelectCategory: (category: string) => void;
+  selectedCategoryId: string | null;
+  onSelectCategory: (category: CustomCategoryItem) => void;
   customCategories: CustomCategoryItem[];
-  onAddCustomCategory: (name: string) => void;
+  onAddCustomCategory: (name: string) => CustomCategoryItem | null;
 }
 
 export function CategoryPickerGrid({
   kind,
-  selectedCategory,
+  selectedCategoryId,
   onSelectCategory,
   customCategories,
   onAddCustomCategory,
@@ -149,8 +150,9 @@ export function CategoryPickerGrid({
   function handleCreateCategory() {
     const trimmed = newCategoryName.trim();
     if (!trimmed) return;
-    onAddCustomCategory(trimmed);
-    onSelectCategory(trimmed);
+    const category = onAddCustomCategory(trimmed);
+    if (!category) return;
+    onSelectCategory(category);
     setNewCategoryName("");
     setShowAddForm(false);
     setExpandedOthers(true);
@@ -166,13 +168,15 @@ export function CategoryPickerGrid({
       {/* Grid 4x2 = tepat 8 slot */}
       <div className="grid grid-cols-4 gap-3">
         {primarySeven.map((cat) => {
-          const isSelected = selectedCategory === cat.label;
+          const isSelected = selectedCategoryId === cat.id;
           const IconComp = isSelected ? cat.SolidIcon : cat.OutlineIcon;
           return (
             <button
               key={cat.id}
               type="button"
-              onClick={() => onSelectCategory(cat.label)}
+              onClick={() =>
+                onSelectCategory({ id: cat.id, name: cat.label, kind })
+              }
               className="flex flex-col items-center gap-1.5 group"
             >
               <span
@@ -265,12 +269,12 @@ export function CategoryPickerGrid({
 
           <div className="flex flex-wrap gap-2">
             {filteredCustom.map((custom) => {
-              const active = selectedCategory === custom.name;
+              const active = selectedCategoryId === custom.id;
               return (
                 <button
                   key={custom.id}
                   type="button"
-                  onClick={() => onSelectCategory(custom.name)}
+                  onClick={() => onSelectCategory(custom)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
                     active
                       ? "bg-primary text-white border-primary"
