@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import type {
   WalletDateFilterMode,
@@ -253,7 +254,8 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
         </button>
       </section>
 
-      {isOpen && (
+      {isOpen &&
+        createPortal(
         <div
           className="fixed inset-0 z-50 flex items-end bg-black/45"
           role="presentation"
@@ -464,7 +466,8 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
               </button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
