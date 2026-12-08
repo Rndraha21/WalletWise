@@ -2,15 +2,20 @@ import { useEffect, useMemo, useState } from "react";
 import { getAllTransactions, type Transaction, type UserProfile } from "../db";
 import {
   getDayGroupLabel,
-  getMonthKey,
   isDebtDisbursementMovement,
   isWalletTransferMovement,
 } from "../utils/transactionFormat";
+import {
+  isTransactionInDateFilter,
+  startOfWeek,
+  type WalletDateFilterValue,
+} from "../utils/walletDateFilter";
 import { exportTransactionsToPdf } from "../utils/exportTransactionsPdf";
 import {
   getCachedTransactions,
   setCachedTransactions,
 } from "../utils/dataCache";
+import { WalletDateFilter } from "../section/wallets/WalletDateFilter";
 import {
   TransactionFilterBar,
   type TransactionTypeFilter,
@@ -20,8 +25,6 @@ import {
   DailyTransactionsList,
   type DayGroup,
 } from "../section/transactions/DailyTransactionsList";
-import { PageBackHeader } from "../components/PageBackHeader";
-import { useNavigate } from "react-router-dom";
 
 interface TransactionsPageProps {
   profile?: UserProfile;
@@ -34,9 +37,10 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [selectedMonth, setSelectedMonth] = useState<string>("all");
-
-  const navigate = useNavigate();
+  const [dateFilter, setDateFilter] = useState<WalletDateFilterValue>(() => ({
+    mode: "month",
+    date: new Date(),
+  }));
 
   useEffect(() => {
     let active = true;
@@ -58,39 +62,33 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
     return transactions.filter((t) => !isWalletTransferMovement(t));
   }, [transactions]);
 
-  const monthOptions = useMemo(() => {
-    const keys = Array.from(
-      new Set(cashflowTransactions.map((t) => getMonthKey(t.createdAt))),
-    ).filter((k) => k !== "unknown");
-    return keys.sort((a, b) => b.localeCompare(a));
-  }, [cashflowTransactions]);
-
   const categories = useMemo(() => {
     return Array.from(
       new Set(cashflowTransactions.map((t) => t.category).filter(Boolean)),
     );
   }, [cashflowTransactions]);
 
-  const monthTransactions = useMemo(() => {
-    if (selectedMonth === "all") return cashflowTransactions;
-    return cashflowTransactions.filter(
-      (t) => getMonthKey(t.createdAt) === selectedMonth,
-    );
-  }, [cashflowTransactions, selectedMonth]);
+  const periodTransactions = useMemo(
+    () =>
+      cashflowTransactions.filter((transaction) =>
+        isTransactionInDateFilter(transaction.createdAt, dateFilter),
+      ),
+    [cashflowTransactions, dateFilter],
+  );
 
-  const monthlySummary = useMemo(() => {
-    const income = monthTransactions
+  const periodSummary = useMemo(() => {
+    const income = periodTransactions
       .filter((t) => t.type === "income" && !isDebtDisbursementMovement(t))
       .reduce((sum, t) => sum + t.amount, 0);
-    const expense = monthTransactions
+    const expense = periodTransactions
       .filter((t) => t.type === "expense")
       .reduce((sum, t) => sum + t.amount, 0);
     return { income, expense, net: income - expense };
-  }, [monthTransactions]);
+  }, [periodTransactions]);
 
   const filteredTransactions = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return monthTransactions.filter((t) => {
+    return periodTransactions.filter((t) => {
       if (typeFilter !== "all" && t.type !== typeFilter) return false;
       if (selectedCategory !== "all" && t.category !== selectedCategory) {
         return false;
@@ -103,7 +101,7 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
         (t.note || "").toLowerCase().includes(q)
       );
     });
-  }, [monthTransactions, typeFilter, selectedCategory, search]);
+  }, [periodTransactions, typeFilter, selectedCategory, search]);
 
   const groupedByDay = useMemo<DayGroup[]>(() => {
     const map = new Map<string, DayGroup>();
@@ -137,9 +135,11 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
     const categoryLabel =
       selectedCategory === "all" ? "Semua Kategori" : selectedCategory;
 
+    const periodLabel = getPeriodLabel(dateFilter);
     exportTransactionsToPdf({
       transactions: filteredTransactions,
-      selectedMonth,
+      selectedMonth: "all",
+      periodLabel,
       typeLabel,
       categoryLabel,
       userName: profile?.name?.trim() || "Pengguna",
@@ -148,12 +148,9 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
 
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader title="Transaksi" onBack={() => navigate("/")} />
+      <WalletDateFilter value={dateFilter} onChange={setDateFilter} />
 
       <TransactionFilterBar
-        selectedMonth={selectedMonth}
-        monthOptions={monthOptions}
-        onMonthChange={setSelectedMonth}
         search={search}
         onSearchChange={setSearch}
         typeFilter={typeFilter}
@@ -165,12 +162,45 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
       />
 
       <MonthlyCashflowCard
-        income={monthlySummary.income}
-        expense={monthlySummary.expense}
-        net={monthlySummary.net}
+        periodLabel={getPeriodLabel(dateFilter)}
+        income={periodSummary.income}
+        expense={periodSummary.expense}
+        net={periodSummary.net}
       />
 
       <DailyTransactionsList groups={groupedByDay} />
     </div>
   );
+}
+
+function getPeriodLabel(filter: WalletDateFilterValue) {
+  if (filter.mode === "all") return "Semua waktu";
+  if (filter.mode === "year") return String(filter.date.getFullYear());
+  if (filter.mode === "month") {
+    return filter.date.toLocaleDateString("id-ID", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+  if (filter.mode === "day") {
+    return filter.date.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  const start = startOfWeek(filter.date);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const startLabel = start.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+  });
+  const endLabel = end.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `${startLabel} – ${endLabel}`;
 }

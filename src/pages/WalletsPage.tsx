@@ -7,7 +7,6 @@ import {
   getWalletsWithSummary,
   type Transaction,
 } from "../db";
-import { PageBackHeader } from "../components/PageBackHeader";
 import {
   WalletCardsCarousel,
   type WalletSummaryItem,
@@ -22,6 +21,12 @@ import {
   setCachedTransactions,
   setCachedWallets,
 } from "../utils/dataCache";
+import { WalletDateFilter } from "../section/wallets/WalletDateFilter";
+import {
+  isTransactionInDateFilter,
+  startOfWeek,
+  type WalletDateFilterValue,
+} from "../utils/walletDateFilter";
 
 const SELECTED_WALLET_STORAGE_KEY = "walletwise_selected_wallet_id";
 
@@ -58,6 +63,10 @@ export function WalletsPage() {
   const [selectedWalletId, setSelectedWalletId] = useState(
     getSavedSelectedWalletId,
   );
+  const [dateFilter, setDateFilter] = useState<WalletDateFilterValue>(() => ({
+    mode: "month",
+    date: new Date(),
+  }));
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
 
@@ -92,9 +101,7 @@ export function WalletsPage() {
 
   const selectedWallet = useMemo(
     () =>
-      wallets?.find((w) => w.id === selectedWalletId) ??
-      wallets?.[0] ??
-      null,
+      wallets?.find((w) => w.id === selectedWalletId) ?? wallets?.[0] ?? null,
     [wallets, selectedWalletId],
   );
 
@@ -108,15 +115,23 @@ export function WalletsPage() {
     });
   }, [transactions, selectedWallet]);
 
+  const filteredWalletTransactions = useMemo(
+    () =>
+      walletTransactions.filter((transaction) =>
+        isTransactionInDateFilter(transaction.createdAt, dateFilter),
+      ),
+    [dateFilter, walletTransactions],
+  );
+
   const walletSummary = useMemo(() => {
-    const income = walletTransactions
+    const income = filteredWalletTransactions
       .filter((tx) => tx.type === "income" && !isDebtDisbursementMovement(tx))
       .reduce((sum, tx) => sum + tx.amount, 0);
-    const expense = walletTransactions
+    const expense = filteredWalletTransactions
       .filter((tx) => tx.type === "expense")
       .reduce((sum, tx) => sum + tx.amount, 0);
     return { income, expense };
-  }, [walletTransactions]);
+  }, [filteredWalletTransactions]);
 
   async function handleExportEStatement() {
     if (!selectedWallet || exporting) return;
@@ -126,8 +141,9 @@ export function WalletsPage() {
     try {
       const profile = await getUserProfile();
       await exportTransactionsToPdf({
-        transactions: walletTransactions,
+        transactions: filteredWalletTransactions,
         selectedMonth: "all",
+        periodLabel: getDateFilterPeriodLabel(dateFilter),
         userName:
           selectedWallet.accountName?.trim() ||
           profile?.name.trim() ||
@@ -145,7 +161,7 @@ export function WalletsPage() {
 
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader title="Dompet" onBack={() => navigate("/")} />
+      <WalletDateFilter value={dateFilter} onChange={setDateFilter} />
 
       <WalletCardsCarousel
         wallets={wallets}
@@ -183,8 +199,40 @@ export function WalletsPage() {
 
       <WalletTransactionsList
         walletName={selectedWallet?.name ?? ""}
-        transactions={walletTransactions}
+        transactions={filteredWalletTransactions}
       />
     </div>
   );
+}
+
+function getDateFilterPeriodLabel(filter: WalletDateFilterValue) {
+  if (filter.mode === "all") return "Semua waktu";
+  if (filter.mode === "year") return String(filter.date.getFullYear());
+  if (filter.mode === "month") {
+    return filter.date.toLocaleDateString("id-ID", {
+      month: "long",
+      year: "numeric",
+    });
+  }
+  if (filter.mode === "day") {
+    return filter.date.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  const start = startOfWeek(filter.date);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  const startLabel = start.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+  });
+  const endLabel = end.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return `${startLabel} – ${endLabel}`;
 }

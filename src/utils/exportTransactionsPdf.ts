@@ -7,6 +7,7 @@ import logoUrl from "../assets/walletwise-logo.png";
 interface ExportPdfOptions {
   transactions: Transaction[];
   selectedMonth: string;
+  periodLabel?: string;
   typeLabel?: string;
   categoryLabel?: string;
   userName?: string;
@@ -294,6 +295,7 @@ function saveAndOpenPdf(doc: jsPDF, fileName: string): Promise<void> {
 export async function exportTransactionsToPdf({
   transactions,
   selectedMonth,
+  periodLabel,
   typeLabel = "Semua",
   categoryLabel = "Semua Kategori",
   userName = "Pengguna",
@@ -310,7 +312,8 @@ export async function exportTransactionsToPdf({
   }
 
   const periodText =
-    selectedMonth === "all" ? "Semua Bulan" : formatMonthLabel(selectedMonth);
+    periodLabel ??
+    (selectedMonth === "all" ? "Semua Bulan" : formatMonthLabel(selectedMonth));
 
   const sorted = [...transactions].sort(
     (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -587,7 +590,14 @@ export async function exportTransactionsToPdf({
     drawFooter(doc);
   }
 
-  const safeMonth = selectedMonth === "all" ? "semua-bulan" : selectedMonth;
+  const safeMonth = periodLabel
+    ? periodLabel
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+    : selectedMonth === "all"
+      ? "semua-bulan"
+      : selectedMonth;
   const walletSuffix = wallet ? `-wallet-${wallet.id}` : "";
   await saveAndOpenPdf(
     doc,

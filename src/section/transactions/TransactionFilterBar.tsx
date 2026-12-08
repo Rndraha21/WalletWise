@@ -1,13 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Calendar, Check, ChevronDown, Download, Search } from "lucide-react";
-import { formatMonthLabel } from "../../utils/transactionFormat";
+import { useState } from "react";
+import { Download, Search } from "lucide-react";
 
 export type TransactionTypeFilter = "all" | "expense" | "income";
 
 interface TransactionFilterBarProps {
-  selectedMonth: string;
-  monthOptions: string[];
-  onMonthChange: (month: string) => void;
   search: string;
   onSearchChange: (val: string) => void;
   typeFilter: TransactionTypeFilter;
@@ -19,9 +15,6 @@ interface TransactionFilterBarProps {
 }
 
 export function TransactionFilterBar({
-  selectedMonth,
-  monthOptions,
-  onMonthChange,
   search,
   onSearchChange,
   typeFilter,
@@ -32,89 +25,21 @@ export function TransactionFilterBar({
   onExport,
 }: TransactionFilterBarProps) {
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
-  const [openMonthMenu, setOpenMonthMenu] = useState(false);
-  const monthMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!openMonthMenu) return;
-    function handleOutsideClick(e: MouseEvent) {
-      if (
-        monthMenuRef.current &&
-        !monthMenuRef.current.contains(e.target as Node)
-      ) {
-        setOpenMonthMenu(false);
-      }
-    }
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [openMonthMenu]);
-
-  const activeMonthText =
-    selectedMonth === "all" ? "Semua Bulan" : formatMonthLabel(selectedMonth);
 
   return (
     <div className="space-y-3">
-      {/* Bar Bulan & Tombol Export */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="relative" ref={monthMenuRef}>
-          <button
-            type="button"
-            onClick={() => setOpenMonthMenu((prev) => !prev)}
-            aria-expanded={openMonthMenu}
-            className="inline-flex items-center gap-2 rounded-full bg-surface border border-border px-3.5 py-2 text-xs font-semibold text-neutral-dark hover:bg-bg/70 transition-colors"
-          >
-            <Calendar className="h-3.5 w-3.5 text-primary" />
-            <span>{activeMonthText}</span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 text-neutral-muted transition-transform ${
-                openMonthMenu ? "rotate-180" : ""
-              }`}
-            />
-          </button>
-
-          {openMonthMenu && (
-            <div className="absolute left-0 mt-1.5 w-48 rounded-2xl bg-surface border border-border p-1.5 shadow-lg z-30">
-              <button
-                type="button"
-                onClick={() => {
-                  onMonthChange("all");
-                  setOpenMonthMenu(false);
-                }}
-                className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-left transition-colors ${
-                  selectedMonth === "all"
-                    ? "bg-primary/12 text-primary"
-                    : "text-neutral-dark hover:bg-bg"
-                }`}
-              >
-                <span>Semua Bulan</span>
-                {selectedMonth === "all" && <Check className="h-3.5 w-3.5" />}
-              </button>
-
-              {monthOptions.map((key) => {
-                const isSelected = selectedMonth === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => {
-                      onMonthChange(key);
-                      setOpenMonthMenu(false);
-                    }}
-                    className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-left transition-colors ${
-                      isSelected
-                        ? "bg-primary/12 text-primary"
-                        : "text-neutral-dark hover:bg-bg"
-                    }`}
-                  >
-                    <span>{formatMonthLabel(key)}</span>
-                    {isSelected && <Check className="h-3.5 w-3.5" />}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      <div className="flex items-center gap-2">
+        {/* Search Bar */}
+        <div className="relative flex-1 min-w-0">
+          <Search className="h-4 w-4 text-neutral-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Cari transaksi, merchant, catatan..."
+            className="w-full rounded-2xl bg-surface border border-border pl-10 pr-4 py-2.5 text-xs text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary"
+          />
         </div>
-
         <button
           type="button"
           onClick={onExport}
@@ -123,18 +48,6 @@ export function TransactionFilterBar({
         >
           <Download className="h-4 w-4" />
         </button>
-      </div>
-
-      {/* Search Bar */}
-      <div className="relative">
-        <Search className="h-4 w-4 text-neutral-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari transaksi, merchant, catatan..."
-          className="w-full rounded-2xl bg-surface border border-border pl-10 pr-4 py-2.5 text-xs text-neutral-dark placeholder:text-neutral-muted focus:outline-none focus:border-primary"
-        />
       </div>
 
       {/* Filter Chips */}

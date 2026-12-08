@@ -3,12 +3,14 @@ import { ResponsiveRupiah } from "../../components/ResponsiveRupiah";
 import { formatRupiah } from "../../utils/transactionFormat";
 
 interface MonthlyCashflowCardProps {
+  periodLabel: string;
   income: number;
   expense: number;
   net: number;
 }
 
 export function MonthlyCashflowCard({
+  periodLabel,
   income,
   expense,
   net,
@@ -20,7 +22,7 @@ export function MonthlyCashflowCard({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold text-neutral-muted">
-            Arus Kas Bulanan
+            Arus Kas {periodLabel}
           </span>
         </div>
 
