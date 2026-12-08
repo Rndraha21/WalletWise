@@ -75,43 +75,7 @@
     0 2px 6px -1px rgba(15, 46, 40, 0.04);
 }
 
-/* ========== DARK (otomatis ikut preferensi sistem) ========== */
-@media (prefers-color-scheme: dark) {
-  :root[data-theme="system"] {
-    color-scheme: dark;
-
-    /* Fill tetap gelap supaya tidak silau & teks putih terbaca */
-    --primary: #00846f;
-    --primary-hover: #079580;
-    --primary-soft: rgba(45, 212, 191, 0.14);
-    --primary-text: #5cd6c4; /* terang, untuk teks/ikon aksen */
-    --on-primary: #ffffff;
-
-    --secondary: #11907a;
-    --secondary-hover: #18a58d;
-    --secondary-soft: rgba(45, 212, 191, 0.12);
-
-    --tertiary: #fbbf24;
-    --tertiary-hover: #fcd34d;
-    --tertiary-soft: rgba(251, 191, 36, 0.16);
-
-    --neutral-dark: #e3f2ee;
-    --neutral-muted: #93aaa4;
-
-    --bg: #0a1714;
-    --surface: #10211d;
-    --surface-soft: #172b26;
-    --border: #28423b;
-
-    --success: #2dd4bf;
-    --warning: #fbbf24;
-    --danger: #f87171;
-
-    --shadow:
-      0 8px 20px -6px rgba(0, 0, 0, 0.5), 0 2px 6px -1px rgba(0, 0, 0, 0.35);
-  }
-}
-
+/* ========== DARK ========== */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -129,13 +93,13 @@
   --tertiary-hover: #fcd34d;
   --tertiary-soft: rgba(251, 191, 36, 0.16);
 
-  --neutral-dark: #e3f2ee;
-  --neutral-muted: #93aaa4;
+  --neutral-dark: #ededed;
+  --neutral-muted: #a1a1a6;
 
-  --bg: #0a1714;
-  --surface: #10211d;
-  --surface-soft: #172b26;
-  --border: #28423b;
+  --bg: #121212;
+  --surface: #1c1c1e;
+  --surface-soft: #2a2a2d;
+  --border: #3a3a3e;
 
   --success: #2dd4bf;
   --warning: #fbbf24;

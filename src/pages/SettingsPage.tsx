@@ -13,6 +13,8 @@ import { PageBackHeader } from "../components/PageBackHeader";
 import {
   cancelDailyReminder,
   getDailyReminderSettings,
+  openDailyReminderAlarmSettings,
+  restoreDailyReminderSchedule,
   saveDailyReminderSettings,
   scheduleDailyReminder,
   type DailyReminderSettings,
@@ -36,6 +38,8 @@ export function SettingsPage() {
     getDailyReminderSettings,
   );
   const [dailyReminderError, setDailyReminderError] = useState("");
+  const [exactAlarmPermissionRequired, setExactAlarmPermissionRequired] =
+    useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>(getThemeMode);
   const [isThemeDialogOpen, setIsThemeDialogOpen] = useState(false);
 
@@ -48,13 +52,20 @@ export function SettingsPage() {
     };
     setDailyReminder(nextSettings);
     setDailyReminderError("");
+    setExactAlarmPermissionRequired(false);
 
     try {
       saveDailyReminderSettings(nextSettings);
       if (!nextSettings.enabled) {
         await cancelDailyReminder();
       } else if (nextSettings.time) {
-        await scheduleDailyReminder(nextSettings.time);
+        const scheduled = await scheduleDailyReminder(nextSettings.time);
+        if (!scheduled) {
+          setExactAlarmPermissionRequired(true);
+          setDailyReminderError(
+            "Akses alarm tepat diperlukan agar pengingat muncul sesuai waktu pilihan.",
+          );
+        }
       }
     } catch (error) {
       console.error("Gagal mengubah pengingat harian:", error);
@@ -75,12 +86,19 @@ export function SettingsPage() {
     };
     setDailyReminder(nextSettings);
     setDailyReminderError("");
+    setExactAlarmPermissionRequired(false);
 
     try {
       saveDailyReminderSettings(nextSettings);
       if (nextSettings.enabled) {
         if (nextSettings.time) {
-          await scheduleDailyReminder(nextSettings.time);
+          const scheduled = await scheduleDailyReminder(nextSettings.time);
+          if (!scheduled) {
+            setExactAlarmPermissionRequired(true);
+            setDailyReminderError(
+              "Akses alarm tepat diperlukan agar pengingat muncul sesuai waktu pilihan.",
+            );
+          }
         } else {
           await cancelDailyReminder();
         }
@@ -91,6 +109,19 @@ export function SettingsPage() {
         error instanceof Error
           ? error.message
           : "Gagal mengatur waktu pengingat harian.",
+      );
+    }
+  }
+
+  async function handleOpenAlarmSettings() {
+    try {
+      await openDailyReminderAlarmSettings();
+    } catch (error) {
+      console.error("Gagal membuka pengaturan alarm tepat:", error);
+      setDailyReminderError(
+        error instanceof Error
+          ? error.message
+          : "Gagal membuka pengaturan alarm tepat.",
       );
     }
   }
@@ -116,6 +147,27 @@ export function SettingsPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const handleResume = () => {
+      if (!dailyReminder.enabled || !dailyReminder.time) return;
+
+      void restoreDailyReminderSchedule()
+        .then((scheduled) => {
+          if (scheduled) {
+            setExactAlarmPermissionRequired(false);
+            setDailyReminderError("");
+          }
+        })
+        .catch((error) => {
+          console.error("Gagal memulihkan pengingat harian:", error);
+          setDailyReminderError("Gagal menjadwalkan pengingat harian.");
+        });
+    };
+
+    document.addEventListener("resume", handleResume, false);
+    return () => document.removeEventListener("resume", handleResume, false);
+  }, [dailyReminder.enabled, dailyReminder.time]);
 
   async function handleAvatarChange(
     event: React.ChangeEvent<HTMLInputElement>,
@@ -323,9 +375,20 @@ export function SettingsPage() {
               </div>
             )}
             {dailyReminderError && (
-              <p className="px-4 pb-3 text-[11px] text-danger" role="alert">
-                {dailyReminderError}
-              </p>
+              <div className="space-y-1 px-4 pb-3">
+                <p className="text-[11px] text-danger" role="alert">
+                  {dailyReminderError}
+                </p>
+                {exactAlarmPermissionRequired && (
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenAlarmSettings()}
+                    className="text-[11px] font-semibold text-primary underline"
+                  >
+                    Buka pengaturan Alarms & reminders
+                  </button>
+                )}
+              </div>
             )}
           </div>
           <button

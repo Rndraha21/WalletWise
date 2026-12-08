@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+  id="cordova-plugin-walletwise-system-bars" version="1.0.0">
+  <name>WalletWiseSystemBars</name>
+  <js-module src="www/walletwise-system-bars.js" name="WalletWiseSystemBars">
+    <clobbers target="window.WalletWiseSystemBars" />
+  </js-module>
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="WalletWiseSystemBars">
+        <param name="android-package" value="id.walletwise.cordova.systembars.WalletWiseSystemBars" />
+      </feature>
+    </config-file>
+    <source-file src="src/android/WalletWiseSystemBars.java"
+      target-dir="src/id/walletwise/cordova/systembars" />
+  </platform>
+</plugin>

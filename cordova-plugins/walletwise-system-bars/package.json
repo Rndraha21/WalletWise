@@ -1,0 +1,9 @@
+{
+  "name": "cordova-plugin-walletwise-system-bars",
+  "version": "1.0.0",
+  "description": "Dynamically applies WalletWise theme colors to Android system bars",
+  "cordova": {
+    "id": "cordova-plugin-walletwise-system-bars",
+    "platforms": ["android"]
+  }
+}

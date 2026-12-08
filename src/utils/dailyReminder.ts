@@ -11,6 +11,10 @@ interface LocalNotification {
   id: number;
   title: string;
   text: string;
+  sound: string;
+  androidChannelId: string;
+  androidChannelName: string;
+  androidChannelDescription: string;
   trigger: {
     every: {
       hour: number;
@@ -20,7 +24,9 @@ interface LocalNotification {
 }
 
 interface LocalNotificationsApi {
+  canScheduleExactAlarms(): Promise<boolean>;
   hasPermission(): Promise<boolean>;
+  openAlarmSettings(): Promise<void>;
   requestPermission(): Promise<boolean>;
   schedule(notification: LocalNotification): Promise<unknown>;
   cancel(id: number): Promise<unknown>;
@@ -59,8 +65,12 @@ function createReminderNotification(time: string): LocalNotification {
   const [hour, minute] = time.split(":").map(Number);
   return {
     id: DAILY_REMINDER_NOTIFICATION_ID,
-    title: "Wallet Wise",
+    title: "Hei kamu!",
     text: "Jangan lupa catat transaksi hari ini.",
+    sound: "res://reminder.wav",
+    androidChannelId: "walletwise_daily_reminder_sound_v1",
+    androidChannelName: "Pengingat harian",
+    androidChannelDescription: "Pengingat untuk mencatat transaksi harian.",
     trigger: {
       every: { hour, minute },
     },
@@ -102,6 +112,7 @@ export function saveDailyReminderSettings(settings: DailyReminderSettings) {
 }
 
 export async function scheduleDailyReminder(time: string) {
+  const notification = createReminderNotification(time);
   const localNotifications = getLocalNotifications();
   if (!localNotifications) {
     throw new Error(
@@ -115,7 +126,10 @@ export async function scheduleDailyReminder(time: string) {
     );
   }
 
-  await localNotifications.schedule(createReminderNotification(time));
+  if (!(await localNotifications.canScheduleExactAlarms())) return false;
+
+  await localNotifications.schedule(notification);
+  return true;
 }
 
 export async function cancelDailyReminder() {
@@ -125,24 +139,43 @@ export async function cancelDailyReminder() {
   await localNotifications.cancel(DAILY_REMINDER_NOTIFICATION_ID);
 }
 
-export async function restoreDailyReminderSchedule() {
+export async function openDailyReminderAlarmSettings() {
+  const localNotifications = getLocalNotifications();
+  if (!localNotifications) {
+    throw new Error(
+      "Plugin notifikasi lokal belum tersedia. Build ulang aplikasi Cordova.",
+    );
+  }
+
+  await localNotifications.openAlarmSettings();
+}
+
+export async function restoreDailyReminderSchedule(): Promise<boolean> {
   const settings = getDailyReminderSettings();
-  if (!settings.enabled || !settings.time) return;
+  if (!settings.enabled || !settings.time) return false;
 
   const localNotifications = getLocalNotifications();
   if (!localNotifications) {
     console.error(
       "Pengingat harian tersimpan, tetapi plugin notifikasi lokal belum tersedia.",
     );
-    return;
+    return false;
   }
 
   if (!(await localNotifications.hasPermission())) {
     console.warn(
       "Pengingat harian belum dijadwalkan karena izin notifikasi tidak aktif.",
     );
-    return;
+    return false;
+  }
+
+  if (!(await localNotifications.canScheduleExactAlarms())) {
+    console.warn(
+      "Pengingat harian belum dijadwalkan karena akses alarm tepat tidak aktif.",
+    );
+    return false;
   }
 
   await localNotifications.schedule(createReminderNotification(settings.time));
+  return true;
 }
