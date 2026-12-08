@@ -54,6 +54,7 @@ export function TransactionDetails({
 
           <input
             type="time"
+            lang="id-ID"
             value={time}
             onChange={(e) => onChangeTime(e.target.value)}
             className="w-full bg-transparent text-xs font-medium text-text focus:outline-none"

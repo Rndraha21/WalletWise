@@ -3,7 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Check, ChevronDown } from "lucide-react";
 import { insertWallet, type Wallet } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { invalidateDataCache } from "../utils/dataCache";
+import { navigateBackOrFallback } from "../utils/navigation";
 import { formatThousands } from "../section/addTransaction/TransactionAmount";
 
 const WALLET_TYPES: { value: Wallet["type"]; label: string }[] = [
@@ -24,6 +27,7 @@ export function AddWalletPage() {
   const [accountNumber, setAccountNumber] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
 
   const parsedInitialBalance = Number(initialBalance);
   const isNameValid = name.trim().length > 0;
@@ -33,6 +37,34 @@ export function AddWalletPage() {
     Number.isSafeInteger(parsedInitialBalance) &&
     parsedInitialBalance >= 0;
   const isFormValid = isNameValid && isTypeValid && isInitialBalanceValid;
+  const hasUnsavedChanges = Boolean(
+    name.trim() ||
+      type !== "bank" ||
+      initialBalance !== "0" ||
+      accountName.trim() ||
+      accountNumber.trim(),
+  );
+
+  useUnsavedBackGuard({
+    when: hasUnsavedChanges || saving,
+    onAttemptLeave: () => {
+      if (!saving) setShowCancelModal(true);
+    },
+  });
+
+  function handleLeavePage() {
+    setShowCancelModal(false);
+    navigateBackOrFallback(navigate, "/wallets");
+  }
+
+  function handleBackRequest() {
+    if (saving) return;
+    if (hasUnsavedChanges) {
+      setShowCancelModal(true);
+      return;
+    }
+    handleLeavePage();
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,7 +111,7 @@ export function AddWalletPage() {
     <div className="h-auto bg-bg space-y-4">
       <PageBackHeader
         title="Tambah Dompet"
-        onBack={() => navigate("/wallets")}
+        onBack={handleBackRequest}
       />
 
       <form
@@ -269,7 +301,7 @@ export function AddWalletPage() {
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
-            onClick={() => navigate("/wallets")}
+            onClick={handleBackRequest}
             disabled={saving}
             className="rounded-xl border border-border bg-bg px-3 py-2.5 text-xs font-semibold text-neutral-dark disabled:opacity-50"
           >
@@ -284,6 +316,13 @@ export function AddWalletPage() {
           </button>
         </div>
       </form>
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel="dompet baru"
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleLeavePage}
+      />
     </div>
   );
 }

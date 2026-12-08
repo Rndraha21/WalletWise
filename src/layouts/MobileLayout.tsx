@@ -99,7 +99,7 @@ export function MobileLayout() {
                 end={item.to === "/"}
                 replace
                 className={({ isActive }) =>
-                  `min-w-0 flex-1 text-center text-[10px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
+                  `min-w-0 flex-1 text-center text-[12px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
                     isActive ? "text-primary" : "text-neutral-muted"
                   }`
                 }
@@ -109,7 +109,7 @@ export function MobileLayout() {
                   return (
                     <div className="flex flex-col items-center justify-center gap-0.5">
                       <div
-                        className={`flex justify-center rounded-2xl px-3 py-1 ${isActive ? "bg-primary/20" : ""}`}
+                        className={`flex justify-center rounded-xl px-4 py-1 ${isActive ? "bg-primary/20" : ""}`}
                       >
                         <ActiveIcon className="h-6 w-6" />
                       </div>

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { attemptUnsavedBack } from "../hooks/useUnvsavedBackGuardParams";
+import { navigateBackOrFallback } from "../utils/navigation";
 
 declare global {
   interface Navigator {
@@ -19,6 +21,8 @@ export function BackButtonHandler() {
   useEffect(() => {
     const onBack = (e: Event) => {
       e.preventDefault();
+      if (attemptUnsavedBack()) return;
+
       if (pathRef.current === "/") {
         if (navigator.app?.exitApp) {
           navigator.app.exitApp();
@@ -26,7 +30,7 @@ export function BackButtonHandler() {
           return;
         }
       } else {
-        navigate("/", { replace: true });
+        navigateBackOrFallback(navigate, "/");
       }
     };
 

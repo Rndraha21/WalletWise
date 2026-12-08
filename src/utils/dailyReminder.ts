@@ -1,3 +1,5 @@
+import { getUserProfile } from "../db";
+
 const DAILY_REMINDER_STORAGE_KEY = "walletwise-daily-reminder";
 const DAILY_REMINDER_NOTIFICATION_ID = 741001;
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -55,19 +57,31 @@ function isValidTime(value: string) {
   return TIME_PATTERN.test(value);
 }
 
+function validateTime(value: string) {
+  if (!isValidTime(value)) {
+    throw new Error("Pilih waktu pengingat yang valid.");
+  }
+}
+
+async function getReminderUserName() {
+  const profile = await getUserProfile();
+  const name = typeof profile?.name === "string" ? profile.name.trim() : "";
+  return name || "kamu";
+}
+
 function getLocalNotifications() {
   return window.cordova?.plugins?.notification?.local ?? null;
 }
 
-function createReminderNotification(time: string): LocalNotification {
-  if (!isValidTime(time)) {
-    throw new Error("Pilih waktu pengingat yang valid.");
-  }
-
+function createReminderNotification(
+  time: string,
+  userName: string,
+): LocalNotification {
+  validateTime(time);
   const [hour, minute] = time.split(":").map(Number);
   return {
     id: DAILY_REMINDER_NOTIFICATION_ID,
-    title: "Hei kamu!",
+    title: `Hei ${userName}!`,
     text: "Jangan lupa catat transaksi hari ini.",
     sound: "res://reminder.wav",
     androidAllowWhileIdle: true,
@@ -116,7 +130,7 @@ export function saveDailyReminderSettings(settings: DailyReminderSettings) {
 }
 
 export async function scheduleDailyReminder(time: string) {
-  const notification = createReminderNotification(time);
+  validateTime(time);
   const localNotifications = getLocalNotifications();
   if (!localNotifications) {
     throw new Error(
@@ -132,7 +146,10 @@ export async function scheduleDailyReminder(time: string) {
 
   if (!(await localNotifications.canScheduleExactAlarms())) return false;
 
-  await localNotifications.schedule(notification);
+  const userName = await getReminderUserName();
+  await localNotifications.schedule(
+    createReminderNotification(time, userName),
+  );
   return true;
 }
 
@@ -180,6 +197,9 @@ export async function restoreDailyReminderSchedule(): Promise<boolean> {
     return false;
   }
 
-  await localNotifications.schedule(createReminderNotification(settings.time));
+  const userName = await getReminderUserName();
+  await localNotifications.schedule(
+    createReminderNotification(settings.time, userName),
+  );
   return true;
 }

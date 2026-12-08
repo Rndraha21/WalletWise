@@ -5,6 +5,17 @@ interface UseUnsavedBackGuardParams {
   onAttemptLeave: () => void;
 }
 
+const backGuardCallbacks = new Set<() => void>();
+
+export function attemptUnsavedBack() {
+  const callbacks = Array.from(backGuardCallbacks);
+  const onAttemptLeave = callbacks[callbacks.length - 1];
+  if (!onAttemptLeave) return false;
+
+  onAttemptLeave();
+  return true;
+}
+
 export function useUnsavedBackGuard({
   when,
   onAttemptLeave,
@@ -12,20 +23,9 @@ export function useUnsavedBackGuard({
   useEffect(() => {
     if (!when) return;
 
-    const handleAndroidBack = (e: Event) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onAttemptLeave();
-    };
-
-    document.addEventListener("backbutton", handleAndroidBack, {
-      capture: true,
-    });
-
+    backGuardCallbacks.add(onAttemptLeave);
     return () => {
-      document.removeEventListener("backbutton", handleAndroidBack, {
-        capture: true,
-      });
+      backGuardCallbacks.delete(onAttemptLeave);
     };
   }, [when, onAttemptLeave]);
 }

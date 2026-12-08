@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { getUserProfile, saveUserProfile, type UserProfile } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
 import {
   cancelDailyReminder,
   getDailyReminderSettings,
@@ -22,6 +23,8 @@ import {
 import { compressImageToDataUrl } from "../utils/image";
 import { getThemeMode, saveThemeMode, type ThemeMode } from "../utils/theme";
 import { USER_PROFILE_UPDATED_EVENT } from "../hooks/useOnboarding";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
+import { navigateBackOrFallback } from "../utils/navigation";
 
 const DEFAULT_AVATAR = "./default-avatar.avif";
 
@@ -29,8 +32,13 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const [profileName, setProfileName] = useState("");
   const [profileAvatar, setProfileAvatar] = useState<string | null>(null);
+  const [savedProfile, setSavedProfile] = useState<UserProfile>({
+    name: "",
+    avatar: null,
+  });
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [profileTouched, setProfileTouched] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
@@ -44,6 +52,17 @@ export function SettingsPage() {
   const [isThemeDialogOpen, setIsThemeDialogOpen] = useState(false);
 
   const isProfileNameValid = profileName.trim().length > 0;
+  const hasUnsavedProfileChanges =
+    !profileLoading &&
+    (profileName.trim() !== savedProfile.name ||
+      profileAvatar !== savedProfile.avatar);
+
+  useUnsavedBackGuard({
+    when: hasUnsavedProfileChanges || profileSaving,
+    onAttemptLeave: () => {
+      if (!profileSaving) setShowCancelModal(true);
+    },
+  });
 
   async function handleDailyReminderToggle() {
     const nextSettings = {
@@ -134,6 +153,7 @@ export function SettingsPage() {
         if (!active || !profile) return;
         setProfileName(profile.name);
         setProfileAvatar(profile.avatar);
+        setSavedProfile(profile);
       })
       .catch((error) => {
         console.error("Gagal memuat profil:", error);
@@ -203,6 +223,7 @@ export function SettingsPage() {
       name: profileName.trim(),
       avatar: profileAvatar,
     };
+    const nameChanged = profile.name !== savedProfile.name;
 
     try {
       await saveUserProfile(profile);
@@ -210,6 +231,30 @@ export function SettingsPage() {
         new CustomEvent(USER_PROFILE_UPDATED_EVENT, { detail: profile }),
       );
       setProfileName(profile.name);
+      setSavedProfile(profile);
+
+      if (nameChanged && dailyReminder.enabled && dailyReminder.time) {
+        setDailyReminderError("");
+        try {
+          const scheduled = await scheduleDailyReminder(dailyReminder.time);
+          if (!scheduled) {
+            setExactAlarmPermissionRequired(true);
+            setDailyReminderError(
+              "Profil berhasil disimpan, tetapi pengingat belum diperbarui karena akses alarm tepat belum aktif.",
+            );
+          } else {
+            setExactAlarmPermissionRequired(false);
+          }
+        } catch (reminderError) {
+          console.error("Gagal memperbarui nama pengingat harian:", reminderError);
+          setDailyReminderError(
+            reminderError instanceof Error
+              ? `Profil tersimpan, tetapi pengingat gagal diperbarui: ${reminderError.message}`
+              : "Profil tersimpan, tetapi pengingat gagal diperbarui.",
+          );
+        }
+      }
+
       setProfileMessage("Profil berhasil disimpan.");
     } catch (error) {
       console.error("Gagal menyimpan profil:", error);
@@ -219,9 +264,23 @@ export function SettingsPage() {
     }
   }
 
+  function handleBackRequest() {
+    if (profileSaving) return;
+    if (hasUnsavedProfileChanges) {
+      setShowCancelModal(true);
+      return;
+    }
+    navigateBackOrFallback(navigate, "/");
+  }
+
+  function handleConfirmLeave() {
+    setShowCancelModal(false);
+    navigateBackOrFallback(navigate, "/");
+  }
+
   return (
     <div className="mx-auto max-w-xl space-y-6 pb-8">
-      <PageBackHeader title="Pengaturan" onBack={() => navigate("/")} />
+      <PageBackHeader title="Pengaturan" onBack={handleBackRequest} />
 
       <section className="space-y-2.5">
         <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-primary">
@@ -366,6 +425,7 @@ export function SettingsPage() {
                 <input
                   id="daily-reminder-time"
                   type="time"
+                  lang="id-ID"
                   value={dailyReminder.time}
                   onChange={(event) =>
                     void handleDailyReminderTimeChange(event)
@@ -479,6 +539,13 @@ export function SettingsPage() {
           </div>
         </div>
       )}
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel="perubahan profil"
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleConfirmLeave}
+      />
     </div>
   );
 }

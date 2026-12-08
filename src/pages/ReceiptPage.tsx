@@ -164,16 +164,19 @@ export function ReceiptPage() {
   }, [navigate]);
 
   const handleBackRequest = useCallback(() => {
+    if (saving) return;
     if (isEditing) {
       setShowCancelModal(true);
       return;
     }
     executeLeavePage();
-  }, [executeLeavePage, isEditing]);
+  }, [executeLeavePage, isEditing, saving]);
 
   useUnsavedBackGuard({
     when: isEditing,
-    onAttemptLeave: () => setShowCancelModal(true),
+    onAttemptLeave: () => {
+      if (!saving) setShowCancelModal(true);
+    },
   });
 
   function handleStartEdit() {
@@ -282,12 +285,8 @@ export function ReceiptPage() {
         category,
         categoryId:
           category === transaction.category && value.type === transaction.type
-            ? transaction.categoryId ??
-              getTransactionCategoryId(
-                category,
-                value.type,
-                customCategories,
-              )
+            ? (transaction.categoryId ??
+              getTransactionCategoryId(category, value.type, customCategories))
             : getTransactionCategoryId(category, value.type, customCategories),
         walletId: chosenWallet?.id ?? transaction.walletId,
         paymentMethod: chosenWallet?.name ?? transaction.paymentMethod,
@@ -356,7 +355,7 @@ export function ReceiptPage() {
   }
 
   return (
-    <div className="min-h-screen bg-bg space-y-4">
+    <div className="bg-bg space-y-4">
       <PageBackHeader
         title="Detail Struk"
         onBack={handleBackRequest}

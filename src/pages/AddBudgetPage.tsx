@@ -24,6 +24,7 @@ import {
   getCachedMonthlyBudget,
   setCachedMonthlyBudget,
 } from "../utils/dataCache";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 
 function monthKeyFromDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -243,6 +244,11 @@ export function AddBudgetPage() {
     ),
   );
 
+  useUnsavedBackGuard({
+    when: hasUnsavedChanges,
+    onAttemptLeave: () => setPendingNavigation(`/budget?month=${monthKey}`),
+  });
+
   useEffect(() => {
     if (!hasUnsavedChanges) return;
 
@@ -278,18 +284,10 @@ export function AddBudgetPage() {
       setPendingNavigation(nextPath);
     }
 
-    function handleBackButton(event: Event) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      setPendingNavigation(`/budget?month=${monthKey}`);
-    }
-
     document.addEventListener("click", handleNavigationClick, true);
-    document.addEventListener("backbutton", handleBackButton, true);
 
     return () => {
       document.removeEventListener("click", handleNavigationClick, true);
-      document.removeEventListener("backbutton", handleBackButton, true);
     };
   }, [hasUnsavedChanges, monthKey]);
 

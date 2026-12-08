@@ -8,7 +8,9 @@ import {
   type WalletWithBalance,
 } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
 import { CopyButton } from "../components/CopyButton";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { formatRupiah } from "../utils/transactionFormat";
 import { Check, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import {
@@ -16,6 +18,7 @@ import {
   invalidateDataCache,
   setCachedWallets,
 } from "../utils/dataCache";
+import { navigateBackOrFallback } from "../utils/navigation";
 import { formatThousands } from "../section/addTransaction/TransactionAmount";
 
 const TYPE_LABEL = {
@@ -55,9 +58,9 @@ function InfoRow({
 export function WalletDetailPage() {
   const { walletId } = useParams<{ walletId: string }>();
   const navigate = useNavigate();
-  const [wallet, setWallet] = useState<
-    WalletWithBalance | null | undefined
-  >(() => getCachedWallets().find((item) => item.id === walletId));
+  const [wallet, setWallet] = useState<WalletWithBalance | null | undefined>(
+    () => getCachedWallets().find((item) => item.id === walletId),
+  );
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editType, setEditType] = useState<Wallet["type"]>("bank");
@@ -72,6 +75,7 @@ export function WalletDetailPage() {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deletingWallet, setDeletingWallet] = useState(false);
   const [deleteWalletError, setDeleteWalletError] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -108,6 +112,13 @@ export function WalletDetailPage() {
     parsedInitialBalance >= 0;
   const isEditFormValid = isNameValid && isTypeValid && isInitialBalanceValid;
 
+  useUnsavedBackGuard({
+    when: isEditing,
+    onAttemptLeave: () => {
+      if (!saving) setShowCancelModal(true);
+    },
+  });
+
   function startEditing() {
     if (!wallet) return;
     setEditName(wallet.name);
@@ -125,6 +136,20 @@ export function WalletDetailPage() {
     setIsEditing(false);
     setIsTypeMenuOpen(false);
     setEditError("");
+  }
+
+  function handleBackRequest() {
+    if (saving) return;
+    if (isEditing) {
+      setShowCancelModal(true);
+      return;
+    }
+    navigate(-1);
+  }
+
+  function handleConfirmLeave() {
+    setShowCancelModal(false);
+    navigateBackOrFallback(navigate, "/wallets");
   }
 
   async function handleSaveEdit(event: React.FormEvent<HTMLFormElement>) {
@@ -203,10 +228,10 @@ export function WalletDetailPage() {
         : "Nomor akun";
 
   return (
-    <div className="min-h-screen bg-bg space-y-4">
+    <div className="bg-bg space-y-4">
       <PageBackHeader
         title="Detail Dompet"
-        onBack={() => navigate(-1)}
+        onBack={handleBackRequest}
         rightAction={
           <button
             type="button"
@@ -537,6 +562,13 @@ export function WalletDetailPage() {
           </div>
         </div>
       )}
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel="edit dompet"
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleConfirmLeave}
+      />
     </div>
   );
 }

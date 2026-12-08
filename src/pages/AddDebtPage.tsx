@@ -18,12 +18,15 @@ import {
   type WalletWithBalance,
 } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { WalletDropdown } from "../section/debts/WalletDropdown";
 import {
   formatThousands,
   parseDigits,
 } from "../section/addTransaction/TransactionAmount";
 import { invalidateDataCache } from "../utils/dataCache";
+import { navigateBackOrFallback } from "../utils/navigation";
 import { formatRupiah } from "../utils/transactionFormat";
 import { SYSTEM_CATEGORY_IDS } from "../utils/transactionCategories";
 
@@ -147,6 +150,14 @@ export function AddDebtPage() {
   const [debtLoadError, setDebtLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+
+  useUnsavedBackGuard({
+    when: !debtLoading && !debtLoadError,
+    onAttemptLeave: () => {
+      if (!saving) setShowCancelModal(true);
+    },
+  });
 
   useEffect(() => {
     let active = true;
@@ -575,10 +586,24 @@ export function AddDebtPage() {
     }
   }
 
+  function handleBackRequest() {
+    if (debtLoading || debtLoadError) {
+      navigateBackOrFallback(navigate, "/debts");
+      return;
+    }
+    if (saving) return;
+    setShowCancelModal(true);
+  }
+
+  function handleConfirmLeave() {
+    setShowCancelModal(false);
+    navigateBackOrFallback(navigate, "/debts");
+  }
+
   if (debtLoading) {
     return (
       <div className="h-auto space-y-4 bg-bg">
-        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
+        <PageBackHeader title="Edit Utang" onBack={handleBackRequest} />
         <p className="rounded-2xl border border-border bg-surface p-4 text-xs text-neutral-muted">
           Memuat data utang...
         </p>
@@ -589,7 +614,7 @@ export function AddDebtPage() {
   if (debtLoadError) {
     return (
       <div className="h-auto space-y-4 bg-bg">
-        <PageBackHeader title="Edit Utang" onBack={() => navigate("/debts")} />
+        <PageBackHeader title="Edit Utang" onBack={handleBackRequest} />
         <p className="rounded-2xl border border-danger/30 bg-danger/5 p-4 text-xs text-danger">
           {debtLoadError}
         </p>
@@ -601,7 +626,7 @@ export function AddDebtPage() {
     <div className="h-auto bg-bg space-y-4">
       <PageBackHeader
         title={existingDebt ? "Edit Utang" : "Tambah Utang"}
-        onBack={() => navigate("/debts")}
+        onBack={handleBackRequest}
       />
 
       <form
@@ -1238,6 +1263,13 @@ export function AddDebtPage() {
               : "Simpan Utang"}
         </button>
       </form>
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel={existingDebt ? "perubahan utang" : "utang baru"}
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleConfirmLeave}
+      />
     </div>
   );
 }

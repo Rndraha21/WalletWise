@@ -223,43 +223,10 @@ export function BudgetPage() {
     <div className="mx-auto max-w-xl space-y-4 pb-4">
       <PageBackHeader title="Budget" showBackButton={false} />
       <header className="space-y-1">
-        <p className="text-xs text-neutral-muted">
+        <p className="text-sm text-neutral-muted">
           Pantau pengeluaran dan batas budget bulananmu.
         </p>
       </header>
-
-      <section className="flex items-center justify-between rounded-2xl  px-3 py-2">
-        <button
-          type="button"
-          onClick={() => changeMonth(-1)}
-          aria-label="Bulan sebelumnya"
-          className="grid h-10 w-10 place-items-center rounded-full text-neutral-muted hover:bg-bg"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-        <div className="text-center">
-          <p className="text-sm font-bold capitalize text-neutral-dark">
-            {monthLabel}
-          </p>
-          {monthKey !== currentMonthKey && (
-            <button
-              type="button"
-              onClick={returnToCurrentMonth}
-              className="text-[10px] font-semibold text-primary"
-            >
-              Kembali ke bulan ini
-            </button>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => changeMonth(1)}
-          aria-label="Bulan berikutnya"
-          className="grid h-10 w-10 place-items-center rounded-full text-neutral-muted hover:bg-bg"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
-      </section>
 
       {error && !loading && (
         <p
@@ -287,6 +254,38 @@ export function BudgetPage() {
       ) : (
         <>
           <section className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <div className="flex items-center justify-between py-1">
+              <button
+                type="button"
+                onClick={() => changeMonth(-1)}
+                aria-label="Bulan sebelumnya"
+                className="grid h-10 w-10 place-items-center rounded-full text-neutral-muted hover:bg-bg"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <div className="text-center">
+                <p className="text-sm font-bold capitalize text-neutral-dark">
+                  {monthLabel}
+                </p>
+                {monthKey !== currentMonthKey && (
+                  <button
+                    type="button"
+                    onClick={returnToCurrentMonth}
+                    className="text-[10px] font-semibold text-primary"
+                  >
+                    Kembali ke bulan saat ini
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => changeMonth(1)}
+                aria-label="Bulan berikutnya"
+                className="grid h-10 w-10 place-items-center rounded-full text-neutral-muted hover:bg-bg"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
             <div className="flex items-center gap-4">
               <BudgetUsageChart spent={spent} limit={totalLimit} />
               <div className="min-w-0 flex-1 space-y-2">

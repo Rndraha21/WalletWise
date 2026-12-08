@@ -203,7 +203,7 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
 
   return (
     <>
-      <section className="flex items-center justify-between gap-2 rounded-2xl px-3 py-2">
+      <section className="flex sticky top-0 -mt-4 items-center justify-between gap-2 rounded-2xl px-3 py-2">
         <button
           type="button"
           aria-label="Periode sebelumnya"
@@ -256,219 +256,220 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
 
       {isOpen &&
         createPortal(
-        <div
-          className="fixed inset-0 z-50 flex items-end bg-black/45"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsOpen(false);
-          }}
-        >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="wallet-date-filter-title"
-            style={{
-              transform: `translateY(${sheetDragOffset}px)`,
-              transition: isDraggingSheet
-                ? "none"
-                : "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+          <div
+            className="fixed inset-0 z-50 flex items-end bg-black/45"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setIsOpen(false);
             }}
-            className="max-h-[92dvh] w-full space-y-5 overflow-y-auto rounded-t-4xl bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-xl"
           >
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Tarik ke bawah untuk menutup filter"
-              onPointerDown={startSheetDrag}
-              onPointerMove={moveSheetDrag}
-              onPointerUp={endSheetDrag}
-              onPointerCancel={cancelSheetDrag}
-              className="mx-auto flex h-6 w-16 touch-none cursor-grab items-center justify-center active:cursor-grabbing"
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="wallet-date-filter-title"
+              style={{
+                transform: `translateY(${sheetDragOffset}px)`,
+                transition: isDraggingSheet
+                  ? "none"
+                  : "transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+              }}
+              className="max-h-[92dvh] w-full space-y-5 overflow-y-auto rounded-t-4xl bg-surface px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-xl"
             >
-              <span className="h-1.5 w-14 rounded-full bg-border" />
-            </div>
-            <h2
-              id="wallet-date-filter-title"
-              className="text-lg font-bold text-neutral-dark"
-            >
-              Filter berdasarkan tanggal
-            </h2>
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Tarik ke bawah untuk menutup filter"
+                onPointerDown={startSheetDrag}
+                onPointerMove={moveSheetDrag}
+                onPointerUp={endSheetDrag}
+                onPointerCancel={cancelSheetDrag}
+                className="mx-auto flex h-6 w-16 touch-none cursor-grab items-center justify-center active:cursor-grabbing"
+              >
+                <span className="h-1.5 w-14 rounded-full bg-border" />
+              </div>
+              <h2
+                id="wallet-date-filter-title"
+                className="text-lg font-bold text-neutral-dark"
+              >
+                Filter berdasarkan tanggal
+              </h2>
 
-            <div className="grid grid-cols-4 rounded-full bg-bg p-1">
-              {MODES.map((mode) => (
-                <button
-                  key={mode.value}
-                  type="button"
-                  aria-pressed={draftMode === mode.value}
-                  onClick={() => changeDraftMode(mode.value)}
-                  className={`rounded-full px-2 py-3 text-xs font-semibold transition-colors ${
-                    draftMode === mode.value
-                      ? "bg-primary text-white shadow-sm"
-                      : "text-neutral-muted"
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              ))}
-            </div>
+              <div className="grid grid-cols-4 rounded-full bg-bg p-1">
+                {MODES.map((mode) => (
+                  <button
+                    key={mode.value}
+                    type="button"
+                    aria-pressed={draftMode === mode.value}
+                    onClick={() => changeDraftMode(mode.value)}
+                    className={`rounded-full px-2 py-3 text-xs font-semibold transition-colors ${
+                      draftMode === mode.value
+                        ? "bg-primary text-white shadow-sm"
+                        : "text-neutral-muted"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="space-y-4">
-              <p className="text-xs font-medium text-neutral-muted">
-                Pilih {draftMode === "year" ? "tahun" : "tanggal"}
-              </p>
+              <div className="space-y-4">
+                <p className="text-xs font-medium text-neutral-muted">
+                  Pilih {draftMode === "year" ? "tahun" : "tanggal"}
+                </p>
 
-              {draftMode === "year" ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      aria-label="12 tahun sebelumnya"
-                      onClick={() => setYearPage((year) => year - 12)}
-                      className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    <span className="text-sm font-semibold text-neutral-dark">
-                      {yearPage}–{yearPage + 11}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="12 tahun berikutnya"
-                      onClick={() => setYearPage((year) => year + 12)}
-                      className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {Array.from(
-                      { length: 12 },
-                      (_, index) => yearPage + index,
-                    ).map((year) => (
+                {draftMode === "year" ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
                       <button
-                        key={year}
                         type="button"
-                        aria-pressed={draftDate.getFullYear() === year}
-                        onClick={() =>
-                          setDraftDate(
-                            new Date(
-                              year,
-                              draftDate.getMonth(),
-                              draftDate.getDate(),
-                            ),
-                          )
-                        }
-                        className={`rounded-xl py-3 text-sm font-semibold ${
-                          draftDate.getFullYear() === year
-                            ? "bg-primary text-white"
-                            : "text-neutral-dark hover:bg-bg"
-                        }`}
+                        aria-label="12 tahun sebelumnya"
+                        onClick={() => setYearPage((year) => year - 12)}
+                        className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
                       >
-                        {year}
+                        <ChevronLeft className="h-5 w-5" />
                       </button>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <button
-                      type="button"
-                      aria-label="Bulan sebelumnya"
-                      onClick={() => changeMonth(-1)}
-                      className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-                    <span className="text-sm font-semibold text-neutral-dark">
-                      {MONTHS[calendarMonth.getMonth()]}{" "}
-                      {calendarMonth.getFullYear()}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Bulan berikutnya"
-                      onClick={() => changeMonth(1)}
-                      className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-7 text-center">
-                    {WEEKDAYS.map((day) => (
-                      <span
-                        key={day}
-                        className="py-2 text-[10px] font-semibold text-neutral-muted"
-                      >
-                        {day}
+                      <span className="text-sm font-semibold text-neutral-dark">
+                        {yearPage}–{yearPage + 11}
                       </span>
-                    ))}
-                    {calendarDays.map((day, index) => {
-                      if (day === null) return <span key={`empty-${index}`} />;
-                      const date = new Date(
-                        calendarMonth.getFullYear(),
-                        calendarMonth.getMonth(),
-                        day,
-                      );
-                      const isSelected = sameDay(date, draftDate);
-                      const isInWeek =
-                        draftMode === "week" &&
-                        sameDay(startOfWeek(date), startOfWeek(draftDate));
-                      return (
+                      <button
+                        type="button"
+                        aria-label="12 tahun berikutnya"
+                        onClick={() => setYearPage((year) => year + 12)}
+                        className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      {Array.from(
+                        { length: 12 },
+                        (_, index) => yearPage + index,
+                      ).map((year) => (
                         <button
-                          key={day}
+                          key={year}
                           type="button"
-                          aria-pressed={isSelected}
-                          onClick={() => chooseCalendarDate(date)}
-                          className={`mx-auto grid h-10 w-10 place-items-center rounded-full text-sm transition-colors ${
-                            isSelected
-                              ? "bg-primary font-bold text-white"
-                              : isInWeek
-                                ? "bg-primary/10 text-primary"
-                                : "text-neutral-dark hover:bg-bg"
+                          aria-pressed={draftDate.getFullYear() === year}
+                          onClick={() =>
+                            setDraftDate(
+                              new Date(
+                                year,
+                                draftDate.getMonth(),
+                                draftDate.getDate(),
+                              ),
+                            )
+                          }
+                          className={`rounded-xl py-3 text-sm font-semibold ${
+                            draftDate.getFullYear() === year
+                              ? "bg-primary text-white"
+                              : "text-neutral-dark hover:bg-bg"
                           }`}
                         >
-                          {day}
+                          {year}
                         </button>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <button
+                        type="button"
+                        aria-label="Bulan sebelumnya"
+                        onClick={() => changeMonth(-1)}
+                        className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+                      <span className="text-sm font-semibold text-neutral-dark">
+                        {MONTHS[calendarMonth.getMonth()]}{" "}
+                        {calendarMonth.getFullYear()}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Bulan berikutnya"
+                        onClick={() => changeMonth(1)}
+                        className="grid h-9 w-9 place-items-center rounded-full hover:bg-bg"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-7 text-center">
+                      {WEEKDAYS.map((day) => (
+                        <span
+                          key={day}
+                          className="py-2 text-[10px] font-semibold text-neutral-muted"
+                        >
+                          {day}
+                        </span>
+                      ))}
+                      {calendarDays.map((day, index) => {
+                        if (day === null)
+                          return <span key={`empty-${index}`} />;
+                        const date = new Date(
+                          calendarMonth.getFullYear(),
+                          calendarMonth.getMonth(),
+                          day,
+                        );
+                        const isSelected = sameDay(date, draftDate);
+                        const isInWeek =
+                          draftMode === "week" &&
+                          sameDay(startOfWeek(date), startOfWeek(draftDate));
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => chooseCalendarDate(date)}
+                            className={`mx-auto grid h-10 w-10 place-items-center rounded-full text-sm transition-colors ${
+                              isSelected
+                                ? "bg-primary font-bold text-white"
+                                : isInWeek
+                                  ? "bg-primary/10 text-primary"
+                                  : "text-neutral-dark hover:bg-bg"
+                            }`}
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-xs font-semibold text-primary"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onChange({ mode: "all", date: new Date() });
-                  setIsOpen(false);
-                }}
-                className="rounded-xl border border-border px-3 py-2.5 text-xs font-semibold text-neutral-muted"
-              >
-                Hapus filter
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onChange({ mode: draftMode, date: draftDate });
-                  setIsOpen(false);
-                }}
-                className="rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white"
-              >
-                Terapkan
-              </button>
-            </div>
-          </section>
-        </div>,
-        document.body,
-      )}
+              <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-xl px-3 py-2.5 text-xs font-semibold text-primary"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange({ mode: "all", date: new Date() });
+                    setIsOpen(false);
+                  }}
+                  className="rounded-xl border border-border px-3 py-2.5 text-xs font-semibold text-neutral-muted"
+                >
+                  Hapus filter
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange({ mode: draftMode, date: draftDate });
+                    setIsOpen(false);
+                  }}
+                  className="rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-white"
+                >
+                  Terapkan
+                </button>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

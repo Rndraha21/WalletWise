@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Pencil, Plus, Tag, Trash2 } from "lucide-react";
 import { getAllTransactions, type Transaction } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import {
   getCustomCategories,
   saveCustomCategories,
@@ -17,6 +19,7 @@ import {
   invalidateDataCache,
   setCachedTransactions,
 } from "../utils/dataCache";
+import { navigateBackOrFallback } from "../utils/navigation";
 
 type CategoryKind = CustomCategoryItem["kind"];
 
@@ -44,6 +47,7 @@ export function CustomCategoriesPage() {
   const [categoryName, setCategoryName] = useState("");
   const [categoryKind, setCategoryKind] = useState<CategoryKind>("expense");
   const [showCategoryForm, setShowCategoryForm] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [editingCategoryId, setEditingCategoryId] = useState<string | null>(
     null,
   );
@@ -70,6 +74,11 @@ export function CustomCategoriesPage() {
   );
   const isCategoryFormValid =
     isCategoryNameValid && !duplicateCategory && !categoryStorageError;
+
+  useUnsavedBackGuard({
+    when: showCategoryForm,
+    onAttemptLeave: () => setShowCancelModal(true),
+  });
 
   useEffect(() => {
     let active = true;
@@ -199,11 +208,24 @@ export function CustomCategoriesPage() {
     }
   }
 
+  function handleBackRequest() {
+    if (showCategoryForm) {
+      setShowCancelModal(true);
+      return;
+    }
+    navigateBackOrFallback(navigate, "/settings");
+  }
+
+  function handleConfirmLeave() {
+    setShowCancelModal(false);
+    navigateBackOrFallback(navigate, "/settings");
+  }
+
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-8">
       <PageBackHeader
         title="Kategori kustom"
-        onBack={() => navigate("/settings")}
+        onBack={handleBackRequest}
       />
 
       <header className="space-y-1">
@@ -475,6 +497,13 @@ export function CustomCategoriesPage() {
           </div>
         </div>
       )}
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel={editingCategoryId ? "perubahan kategori" : "kategori baru"}
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleConfirmLeave}
+      />
     </div>
   );
 }

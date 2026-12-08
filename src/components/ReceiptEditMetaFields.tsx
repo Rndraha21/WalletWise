@@ -32,6 +32,7 @@ export function ReceiptEditMetaFields({
           <label className="block font-medium text-neutral-muted">Jam</label>
           <input
             type="time"
+            lang="id-ID"
             value={time}
             onChange={(event) => onTimeChange(event.target.value)}
             className="w-full rounded-xl bg-bg border border-border px-2.5 py-2 font-semibold text-neutral-dark focus:outline-none"

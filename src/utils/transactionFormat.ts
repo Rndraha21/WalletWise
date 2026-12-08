@@ -16,6 +16,7 @@ export function formatTime(dateStr: string) {
   return date.toLocaleTimeString("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   });
 }
 

@@ -309,7 +309,7 @@ export function AddTransactionPage() {
   }
 
   useUnsavedBackGuard({
-    when: hasUnsavedChanges && !submitting && !showCancelModal,
+    when: hasUnsavedChanges && !submitting,
     onAttemptLeave: () => setShowCancelModal(true),
   });
 
@@ -527,7 +527,7 @@ export function AddTransactionPage() {
         : false;
 
   return (
-    <div className="h-auto bg-bg pt-4 space-y-4">
+    <div className="h-auto bg-bg space-y-4">
       <PageBackHeader title="Catat Transaksi" onBack={handleBackRequest} />
 
       <form onSubmit={handleSubmit} className="space-y-4 pb-8" noValidate>

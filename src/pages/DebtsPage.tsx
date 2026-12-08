@@ -25,6 +25,8 @@ import {
   type WalletWithBalance,
 } from "../db";
 import { PageBackHeader } from "../components/PageBackHeader";
+import { CancelTransactionModal } from "../components/CancelTransactionModal";
+import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { WalletDropdown } from "../section/debts/WalletDropdown";
 import {
   formatThousands,
@@ -308,6 +310,15 @@ export function DebtsPage() {
   const [debtToDelete, setDebtToDelete] = useState<DebtSummary | null>(null);
   const [deletingDebt, setDeletingDebt] = useState(false);
   const [deleteDebtError, setDeleteDebtError] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const hasOpenDraft = Boolean(repayment || manualFee);
+
+  useUnsavedBackGuard({
+    when: hasOpenDraft || savingRepayment || savingFee,
+    onAttemptLeave: () => {
+      if (!savingRepayment && !savingFee) setShowCancelModal(true);
+    },
+  });
 
   const loadData = useCallback(async () => {
     try {
@@ -648,9 +659,23 @@ export function DebtsPage() {
     }
   }
 
+  function handleBackRequest() {
+    if (savingRepayment || savingFee) return;
+    if (hasOpenDraft) {
+      setShowCancelModal(true);
+      return;
+    }
+    navigate("/");
+  }
+
+  function handleConfirmLeave() {
+    setShowCancelModal(false);
+    navigate("/");
+  }
+
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader title="Utang" onBack={() => navigate("/")} />
+      <PageBackHeader title="Utang" onBack={handleBackRequest} />
 
       {loadError && (
         <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs text-danger">
@@ -1309,6 +1334,13 @@ export function DebtsPage() {
           </div>
         </div>
       )}
+
+      <CancelTransactionModal
+        open={showCancelModal}
+        kindLabel={manualFee ? "pencatatan denda" : "pembayaran utang"}
+        onStay={() => setShowCancelModal(false)}
+        onConfirmLeave={handleConfirmLeave}
+      />
 
       <button
         type="button"
