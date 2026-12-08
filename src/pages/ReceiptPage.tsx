@@ -377,7 +377,7 @@ export function ReceiptPage() {
               type="button"
               onClick={() => setShowDeleteModal(true)}
               aria-label="Hapus Transaksi"
-              className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-danger hover:bg-danger/80 transition-colors"
+              className="inline-flex items-center gap-1 rounded-xl border border-danger/30 bg-danger/5 px-2.5 py-1.5 text-xs font-semibold text-danger hover:bg-danger/10 transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>Hapus</span>

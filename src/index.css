@@ -77,7 +77,7 @@
 
 /* ========== DARK (otomatis ikut preferensi sistem) ========== */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="system"] {
     color-scheme: dark;
 
     /* Fill tetap gelap supaya tidak silau & teks putih terbaca */
@@ -112,7 +112,6 @@
   }
 }
 
-/* ========== DARK (manual toggle: <html data-theme="dark">) ========== */
 :root[data-theme="dark"] {
   color-scheme: dark;
 

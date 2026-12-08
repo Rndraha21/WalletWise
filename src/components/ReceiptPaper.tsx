@@ -15,10 +15,10 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
   const items = transaction.items ?? [];
 
   return (
-    <div className="relative mx-auto max-w-md bg-white text-neutral-dark border-x border-border px-5 pt-5 pb-6 shadow-sm">
+    <div className="relative mx-auto max-w-md bg-surface text-neutral-dark border-x border-border px-5 pt-5 pb-6 shadow-sm">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-1.5 left-0 right-0 h-1.5 bg-[radial-gradient(circle_at_6px_0,transparent_4px,#ffffff_4.5px)] bg-size-[12px_6px]"
+        className="pointer-events-none absolute -top-1.5 left-0 right-0 h-1.5 bg-[radial-gradient(circle_at_6px_0,transparent_4px,var(--surface)_4.5px)] bg-size-[12px_6px]"
       />
 
       <div>
@@ -115,7 +115,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-1.5 bg-[radial-gradient(circle_at_6px_6px,transparent_4px,#ffffff_4.5px)] bg-size-[12px_6px]"
+        className="pointer-events-none absolute -bottom-1.5 left-0 right-0 h-1.5 bg-[radial-gradient(circle_at_6px_6px,transparent_4px,var(--surface)_4.5px)] bg-size-[12px_6px]"
       />
     </div>
   );
