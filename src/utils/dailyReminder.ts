@@ -12,9 +12,11 @@ interface LocalNotification {
   title: string;
   text: string;
   sound: string;
+  androidAllowWhileIdle: boolean;
   androidChannelId: string;
   androidChannelName: string;
   androidChannelDescription: string;
+  androidChannelImportance: "IMPORTANCE_HIGH";
   trigger: {
     every: {
       hour: number;
@@ -68,9 +70,11 @@ function createReminderNotification(time: string): LocalNotification {
     title: "Hei kamu!",
     text: "Jangan lupa catat transaksi hari ini.",
     sound: "res://reminder.wav",
-    androidChannelId: "walletwise_daily_reminder_sound_v1",
+    androidAllowWhileIdle: true,
+    androidChannelId: "walletwise_daily_reminder_v2",
     androidChannelName: "Pengingat harian",
     androidChannelDescription: "Pengingat untuk mencatat transaksi harian.",
+    androidChannelImportance: "IMPORTANCE_HIGH",
     trigger: {
       every: { hour, minute },
     },
