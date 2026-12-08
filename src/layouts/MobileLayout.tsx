@@ -1,15 +1,15 @@
 import type { ComponentType, SVGProps } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
+  ChartPieIcon as BudgetOutline,
   HomeIcon as HomeOutline,
-  PlusIcon as PlusOutline,
   DocumentTextIcon as ReceiptOutline,
   WalletIcon as WalletOutline,
   BanknotesIcon as DebtOutline,
 } from "@heroicons/react/24/outline";
 import {
+  ChartPieIcon as BudgetSolid,
   HomeIcon as HomeSolid,
-  PlusIcon as PlusSolid,
   DocumentTextIcon as ReceiptSolid,
   WalletIcon as WalletSolid,
   BanknotesIcon as DebtSolid,
@@ -24,7 +24,6 @@ interface NavItem {
   label: string;
   outlineIcon: HeroIcon;
   solidIcon: HeroIcon;
-  isAction?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -41,11 +40,10 @@ const navItems: NavItem[] = [
     solidIcon: ReceiptSolid,
   },
   {
-    to: "/add",
-    label: "Tambah",
-    outlineIcon: PlusOutline,
-    solidIcon: PlusSolid,
-    isAction: true,
+    to: "/budget",
+    label: "Budget",
+    outlineIcon: BudgetOutline,
+    solidIcon: BudgetSolid,
   },
   {
     to: "/wallets",
@@ -92,45 +90,6 @@ export function MobileLayout() {
           {navItems.map((item) => {
             const OutlineIcon = item.outlineIcon;
             const SolidIcon = item.solidIcon;
-
-            if (item.isAction) {
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  replace
-                  aria-label="Tambah Transaksi"
-                  className="flex min-w-0 flex-1 flex-col items-center justify-end pb-1.5 text-[10px] font-medium"
-                >
-                  {({ isActive }) => {
-                    const ActionIcon = isActive ? SolidIcon : OutlineIcon;
-
-                    return (
-                      <>
-                        <div
-                          className={`-mt-6 mb-1 w-14 h-10 border-2 border-border rounded-2xl flex items-center justify-center transition-transform active:scale-95 shadow-lg ${
-                            isActive
-                              ? "bg-primary-hover text-white"
-                              : "bg-primary text-white"
-                          }`}
-                          data-tour="add-btn"
-                        >
-                          <ActionIcon className="w-6 h-6" />
-                        </div>
-                        <span
-                          className={
-                            isActive ? "text-primary" : "text-neutral-muted"
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </>
-                    );
-                  }}
-                </NavLink>
-              );
-            }
-
             return (
               <NavLink
                 key={item.to}
@@ -138,7 +97,7 @@ export function MobileLayout() {
                 end={item.to === "/"}
                 replace
                 className={({ isActive }) =>
-                  `min-w-0 flex-1 text-[10px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
+                  `min-w-0 flex-1 text-center text-[10px] font-medium px-0.5 py-1.5 rounded-lg transition-colors ${
                     isActive ? "text-primary" : "text-neutral-muted"
                   }`
                 }
@@ -148,9 +107,9 @@ export function MobileLayout() {
                   return (
                     <div className="flex flex-col items-center justify-center gap-0.5">
                       <div
-                        className={`px-4 py-1 flex justify-center ${isActive ? "bg-primary/20 rounded-2xl" : ""}`}
+                        className={`flex justify-center rounded-2xl px-3 py-1 ${isActive ? "bg-primary/20" : ""}`}
                       >
-                        <ActiveIcon className="w-6 h-6" />
+                        <ActiveIcon className="h-6 w-6" />
                       </div>
                       <span className="whitespace-nowrap">{item.label}</span>
                     </div>

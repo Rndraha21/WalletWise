@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Plus } from "lucide-react";
 
 import { BalanceCardSection } from "../section/home/BalanceCard";
 import { HeaderSection } from "../section/home/Header";
@@ -171,6 +173,16 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
         transactions={recentTransactions}
         limit={5}
       />
+
+      <Link
+        to="/add"
+        aria-label="Tambah transaksi"
+        title="Tambah transaksi"
+        data-tour="add-btn"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition hover:bg-primary-hover active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <Plus className="h-6 w-6" />
+      </Link>
 
       {/* Quick Tour */}
       <HomeQuickTour

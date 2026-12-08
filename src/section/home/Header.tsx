@@ -12,7 +12,7 @@ export function HeaderSection({ name, avatar }: UserProfile) {
           Kelola pengeluaranmu dengan bijak!
         </p>
       </div>
-      <NavLink to="/settings">
+      <NavLink to="/settings" aria-label="Buka pengaturan">
         <div className="w-12 h-12 rounded-full overflow-hidden border border-border">
           <img
             src={avatar || "default-avatar.avif"}
