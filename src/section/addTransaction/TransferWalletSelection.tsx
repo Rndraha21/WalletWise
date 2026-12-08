@@ -18,6 +18,7 @@ interface TransferWalletSectionProps {
   onChangeTargetWallet: (id: string) => void;
   onSwapWallets: () => void;
   onChangeAdminFee: (fee: number) => void;
+  lockSourceWallet?: boolean;
 }
 
 function formatRp(val: number) {
@@ -39,6 +40,7 @@ export function TransferWalletSection({
   onChangeTargetWallet,
   onSwapWallets,
   onChangeAdminFee,
+  lockSourceWallet = false,
 }: TransferWalletSectionProps) {
   const [openMenu, setOpenMenu] = useState<"source" | "target" | null>(null);
 
@@ -49,8 +51,12 @@ export function TransferWalletSection({
     kind: "source" | "target",
     selectedId: string,
     onSelect: (id: string) => void,
+    excludedWalletId?: string,
   ) {
     const activeWallet = wallets.find((w) => w.id === selectedId);
+    const availableWallets = excludedWalletId
+      ? wallets.filter((wallet) => wallet.id !== excludedWalletId)
+      : wallets;
     const isOpen = openMenu === kind;
 
     return (
@@ -92,8 +98,12 @@ export function TransferWalletSection({
                   <span>Dompet Default (Tunai)</span>
                   <Check className="h-3.5 w-3.5 shrink-0" />
                 </button>
+              ) : availableWallets.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-neutral-muted">
+                  Tidak ada dompet tujuan.
+                </p>
               ) : (
-                wallets.map((wallet) => {
+                availableWallets.map((wallet) => {
                   const isSelected = selectedId === wallet.id;
 
                   return (
@@ -133,7 +143,13 @@ export function TransferWalletSection({
           <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-muted mb-0.5">
             <span>Dari Sumber</span>
           </div>
-          {renderWalletDropdown("source", sourceWalletId, onChangeSourceWallet)}
+          {lockSourceWallet ? (
+            <p className="truncate text-sm font-semibold text-neutral-dark">
+              {sourceWallet?.name ?? "Dompet tidak ditemukan"}
+            </p>
+          ) : (
+            renderWalletDropdown("source", sourceWalletId, onChangeSourceWallet)
+          )}
           <p className="text-xs text-neutral-muted mt-0.5">
             Saldo: {formatRp(sourceWallet?.currentBalance ?? 0)}
           </p>
@@ -143,14 +159,16 @@ export function TransferWalletSection({
       {/* Tombol Tukar */}
       <div className="relative flex items-center justify-center my-1">
         <div className="w-full border-t border-border/70" />
-        <button
-          type="button"
-          onClick={onSwapWallets}
-          aria-label="Tukar Dompet Sumber dan Tujuan"
-          className="absolute w-10 h-10 rounded-full bg-primary hover:bg-primary-hover text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
-        >
-          <ArrowsUpDownIcon className="w-4 h-4" />
-        </button>
+        {!lockSourceWallet && (
+          <button
+            type="button"
+            onClick={onSwapWallets}
+            aria-label="Tukar Dompet Sumber dan Tujuan"
+            className="absolute w-10 h-10 rounded-full bg-primary hover:bg-primary-hover text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform"
+          >
+            <ArrowsUpDownIcon className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {/* Tujuan Penerima */}
@@ -162,7 +180,12 @@ export function TransferWalletSection({
           <div className="flex items-center gap-1.5 text-xs font-medium text-neutral-muted mb-0.5">
             <span>Tujuan Penerima</span>
           </div>
-          {renderWalletDropdown("target", targetWalletId, onChangeTargetWallet)}
+          {renderWalletDropdown(
+            "target",
+            targetWalletId,
+            onChangeTargetWallet,
+            lockSourceWallet ? sourceWalletId : undefined,
+          )}
           <p className="text-xs text-neutral-muted mt-0.5">
             Saldo saat ini: {formatRp(targetWallet?.currentBalance ?? 0)}
           </p>

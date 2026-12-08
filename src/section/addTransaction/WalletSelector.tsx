@@ -15,12 +15,14 @@ interface WalletSelectorSectionProps {
   wallets: WalletWithBalance[];
   selectedWalletId: string;
   onSelectWallet: (id: string) => void;
+  locked?: boolean;
 }
 
 export function WalletSelector({
   wallets,
   selectedWalletId,
   onSelectWallet,
+  locked = false,
 }: WalletSelectorSectionProps) {
   const [openWalletMenu, setOpenWalletMenu] = useState(false);
 
@@ -32,7 +34,26 @@ export function WalletSelector({
         <label className="text-xs font-semibold text-text">Akun / Dompet</label>
       </div>
 
-      {/* Wallet Dropdown */}
+      {locked ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/10 px-3 py-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <BuildingLibraryIcon className="h-4 w-4 shrink-0 text-primary" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-text">
+                {activeWallet?.name ?? "Dompet tidak ditemukan"}
+              </p>
+              <p className="text-[10px] text-neutral-muted">
+                Dipilih dari halaman Dompet
+              </p>
+            </div>
+          </div>
+          {activeWallet && (
+            <span className="shrink-0 text-xs font-semibold text-primary">
+              {formatRupiah(activeWallet.currentBalance)}
+            </span>
+          )}
+        </div>
+      ) : (
       <div className="flex items-center justify-between rounded-xl bg-primary/10 border border-primary/25 px-3 py-2.5">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <BuildingLibraryIcon className="w-4 h-4 text-primary shrink-0" />
@@ -113,6 +134,7 @@ export function WalletSelector({
           </span>
         )}
       </div>
+      )}
 
     </div>
   );

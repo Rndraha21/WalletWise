@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   getWalletsWithSummary,
@@ -55,6 +55,8 @@ function formatLocalTimeInput(date: Date): string {
 
 export function AddTransactionPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const scopedWalletId = searchParams.get("walletId") ?? "";
 
   // Transaction
   const [kind, setKind] = useState<TransactionKind>("income");
@@ -88,10 +90,10 @@ export function AddTransactionPage() {
   const [wallets, setWallets] = useState<
     (Wallet & { currentBalance: number })[]
   >([]);
-  const [selectedWalletId, setSelectedWalletId] = useState("");
+  const [selectedWalletId, setSelectedWalletId] = useState(scopedWalletId);
 
   // Transfer antar dompet sendiri
-  const [sourceWalletId, setSourceWalletId] = useState("");
+  const [sourceWalletId, setSourceWalletId] = useState(scopedWalletId);
   const [targetWalletId, setTargetWalletId] = useState("");
   const [adminFee, setAdminFee] = useState<number>(0);
 
@@ -122,21 +124,26 @@ export function AddTransactionPage() {
         }));
 
         setWallets(mappedWallets);
-
-        setSelectedWalletId(
-          (currentId) => currentId || mappedWallets[0]?.id || "",
-        );
-
-        setSourceWalletId(
-          (currentSrc) => currentSrc || mappedWallets[0]?.id || "",
-        );
+        const preferredWalletId = mappedWallets.some(
+          (wallet) => wallet.id === scopedWalletId,
+        )
+          ? scopedWalletId
+          : (mappedWallets[0]?.id ?? "");
+        setSelectedWalletId(preferredWalletId);
+        setSourceWalletId(preferredWalletId);
 
         setTargetWalletId((currentDst) => {
-          if (currentDst) return currentDst;
+          if (
+            currentDst &&
+            currentDst !== preferredWalletId &&
+            mappedWallets.some((wallet) => wallet.id === currentDst)
+          ) {
+            return currentDst;
+          }
           const secondWallet = mappedWallets.find(
-            (w) => w.id !== mappedWallets[0]?.id,
+            (wallet) => wallet.id !== preferredWalletId,
           );
-          return secondWallet?.id || mappedWallets[0]?.id || "";
+          return secondWallet?.id || preferredWalletId;
         });
       } catch (error) {
         console.error("Gagal mengambil data dompet:", error);
@@ -148,7 +155,7 @@ export function AddTransactionPage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [scopedWalletId]);
 
   // Change transaction type
   function handleKindChange(nextKind: TransactionKind) {
@@ -296,7 +303,7 @@ export function AddTransactionPage() {
 
   function executeLeavePage() {
     setShowCancelModal(false);
-    navigate("/", { replace: true });
+    navigate(scopedWalletId ? "/wallets" : "/", { replace: true });
   }
 
   function handleBackRequest() {
@@ -319,6 +326,13 @@ export function AddTransactionPage() {
     setFormError("");
 
     if (amount <= 0 || submitting) return;
+    if (
+      scopedWalletId &&
+      !wallets.some((wallet) => wallet.id === scopedWalletId)
+    ) {
+      setFormError("Dompet yang dipilih tidak ditemukan.");
+      return;
+    }
     if (!dateInput || !timeInput) return;
     if (
       kind !== "transfer" &&
@@ -428,7 +442,9 @@ export function AddTransactionPage() {
         }
 
         invalidateDataCache();
-        navigate("/transactions", { replace: true });
+        navigate(scopedWalletId ? "/wallets" : "/transactions", {
+          replace: true,
+        });
         return;
       }
 
@@ -492,7 +508,9 @@ export function AddTransactionPage() {
       await insertTransaction(payload);
 
       invalidateDataCache();
-      navigate("/transactions", { replace: true });
+      navigate(scopedWalletId ? "/wallets" : "/transactions", {
+        replace: true,
+      });
     } catch (err) {
       console.error("Gagal menyimpan transaksi:", err);
       setFormError("Gagal menyimpan transaksi. Coba lagi.");
@@ -585,6 +603,7 @@ export function AddTransactionPage() {
             }}
             onSwapWallets={handleSwapTransferWallets}
             onChangeAdminFee={setAdminFee}
+            lockSourceWallet={Boolean(scopedWalletId)}
           />
         ) : (
           <section className="rounded-2xl bg-surface p-4 shadow-sm border border-border/60 space-y-4">
@@ -592,6 +611,7 @@ export function AddTransactionPage() {
               wallets={wallets}
               selectedWalletId={selectedWalletId}
               onSelectWallet={setSelectedWalletId}
+              locked={Boolean(scopedWalletId)}
             />
 
             <TransactionDetails
@@ -633,7 +653,15 @@ export function AddTransactionPage() {
         {/* Submit */}
         <button
           type="submit"
-          disabled={submitting || amount <= 0 || isInsufficientBalance}
+          disabled={
+            submitting ||
+            amount <= 0 ||
+            isInsufficientBalance ||
+            Boolean(
+              scopedWalletId &&
+                !wallets.some((wallet) => wallet.id === scopedWalletId),
+            )
+          }
           className="w-full py-3.5 rounded-2xl bg-primary text-white text-sm font-semibold shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors"
         >
           {submitting

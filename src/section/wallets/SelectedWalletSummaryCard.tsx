@@ -25,32 +25,31 @@ export function SelectedWalletSummaryCard({
 
   return (
     <section className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
-      <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl bg-bg border border-border/70 p-3 space-y-0.5">
+      <div className="grid grid-cols-2 divide-x divide-border/70">
+        <div className="pr-3">
           <span className="text-[11px] text-neutral-muted">Pemasukan</span>
-          <p className="text-xs font-bold text-primary tabular-nums">
+          <p className="text-sm font-bold text-primary tabular-nums">
             +{formatRupiah(incomeTotal)}
           </p>
         </div>
-        <div className="rounded-xl bg-bg border border-border/70 p-3 space-y-0.5">
+        <div className="pl-3">
           <span className="text-[11px] text-neutral-muted">Pengeluaran</span>
-          <p className="text-xs font-bold text-danger tabular-nums">
+          <p className="text-sm font-bold text-danger tabular-nums">
             -{formatRupiah(expenseTotal)}
           </p>
         </div>
-        <div className="col-span-2 rounded-xl bg-bg border border-border/70 p-3 space-y-0.5">
-          <span className="text-[11px] text-neutral-muted">
-            Selisih (Pemasukan - Pengeluaran)
-          </span>
-          <p
-            className={`text-xs font-bold tabular-nums ${
-              cashflowDifference < 0 ? "text-danger" : "text-primary"
-            }`}
-          >
-            {differenceSign}
-            {formatRupiah(cashflowDifference)}
-          </p>
-        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3">
+        <span className="text-[11px] text-neutral-muted">Selisih</span>
+        <p
+          className={`text-sm font-bold tabular-nums ${
+            cashflowDifference < 0 ? "text-danger" : "text-primary"
+          }`}
+        >
+          {differenceSign}
+          {formatRupiah(cashflowDifference)}
+        </p>
       </div>
 
       {(onTransferClick || onEditWalletClick) && (

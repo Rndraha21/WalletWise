@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FileDown } from "lucide-react";
 import type { Transaction } from "../../db";
 import {
   formatRupiah,
@@ -12,11 +13,19 @@ type WalletTxFilter = "all" | "cashflow" | "transfer";
 interface WalletTransactionsListProps {
   walletName: string;
   transactions: Transaction[];
+  onExport: () => void;
+  exporting: boolean;
+  exportDisabled: boolean;
+  exportError: string;
 }
 
 export function WalletTransactionsList({
   walletName,
   transactions,
+  onExport,
+  exporting,
+  exportDisabled,
+  exportError,
 }: WalletTransactionsListProps) {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<WalletTxFilter>("all");
@@ -33,8 +42,23 @@ export function WalletTransactionsList({
         <h3 className="text-xs font-semibold text-neutral-dark truncate">
           Riwayat {walletName || "Dompet"} ({visibleTx.length})
         </h3>
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={exportDisabled}
+          aria-label="Export E-Statement PDF"
+          className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <FileDown className="h-4 w-4" />
+          {exporting ? "Menyiapkan..." : "E-Statement"}
+        </button>
       </div>
-      <div className="flex items-center gap-1 rounded-xl bg-bg p-1 border border-border/70 text-[11px] font-semibold">
+      {exportError && (
+        <p className="text-xs font-medium text-danger" role="alert">
+          {exportError}
+        </p>
+      )}
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1 border border-border/70 text-[11px] font-semibold">
         {(
           [
             { id: "all", label: "Semua" },
@@ -46,7 +70,7 @@ export function WalletTransactionsList({
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`px-2 py-1 rounded-lg transition-colors ${
+            className={`px-2 py-1.5 rounded-lg transition-colors ${
               filter === tab.id
                 ? "bg-surface text-neutral-dark shadow-2xs"
                 : "text-neutral-muted hover:text-neutral-dark"
