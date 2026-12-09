@@ -232,7 +232,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
                     y={y + 3}
                     textAnchor="end"
                     className="fill-neutral-muted"
-                    fontSize="15"
+                    fontSize="12"
                   >
                     {value === 0 ? "0" : formatThousands(value)}
                   </text>
@@ -262,7 +262,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
               x={left}
               y={height - 6}
               className="fill-neutral-muted"
-              fontSize="15"
+              fontSize="12"
             >
               {formatDate(new Date(firstTime).toISOString())}
             </text>
@@ -271,7 +271,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
               y={height - 6}
               textAnchor="end"
               className="fill-neutral-muted"
-              fontSize="15"
+              fontSize="12"
             >
               {formatDate(new Date(lastTime).toISOString())}
             </text>
