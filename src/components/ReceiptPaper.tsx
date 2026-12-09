@@ -12,6 +12,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
   const isDebtOriginationFee =
     transaction.debtMovementType === "origination_fee";
   const items = transaction.items ?? [];
+  const note = transaction.note.trim();
 
   return (
     <div className="relative mx-auto max-w-md bg-surface text-neutral-dark border-x border-border px-5 pt-5 pb-6 shadow-sm">
@@ -40,9 +41,9 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
             • {transaction.category}
           </span>
         </p>
-        <h1 className="text-base font-bold text-neutral-dark">
-          {transaction.title}
-        </h1>
+        {note && (
+          <h1 className="text-base font-bold text-neutral-dark">{note}</h1>
+        )}
       </div>
 
       <div className="mt-4 space-y-1 font-mono text-xs text-neutral-muted">
@@ -82,22 +83,13 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
             </div>
           ))
         ) : (
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-neutral-dark truncate">
-              {transaction.note || transaction.title}
-            </span>
+          <div className="flex items-baseline justify-end gap-2">
             <span className="font-semibold text-neutral-dark tabular-nums shrink-0">
               {formatRupiah(transaction.amount)}
             </span>
           </div>
         )}
       </div>
-
-      {transaction.note && items.length > 0 && (
-        <p className="mt-3 font-mono text-xs text-neutral-muted">
-          Catatan: {transaction.note}
-        </p>
-      )}
 
       <hr className="my-4 border-dashed border-neutral-dark/25" />
 

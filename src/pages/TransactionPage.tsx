@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { getAllTransactions, type Transaction, type UserProfile } from "../db";
+import {
+  getAllTransactions,
+  getWalletsWithSummary,
+  type Transaction,
+  type UserProfile,
+  type WalletWithBalance,
+} from "../db";
 import {
   getDayGroupLabel,
   isDebtDisbursementMovement,
@@ -20,7 +26,7 @@ import {
   TransactionFilterBar,
   type TransactionTypeFilter,
 } from "../section/transactions/TransactionFilterBar";
-import { MonthlyCashflowCard } from "../section/transactions/MonthlyCashflowCard";
+import { CashflowChartCard } from "../section/transactions/CashflowChartCard";
 import {
   DailyTransactionsList,
   type DayGroup,
@@ -34,8 +40,10 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
     getCachedTransactions(),
   );
+  const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>("all");
+  const [selectedWalletId, setSelectedWalletId] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [dateFilter, setDateFilter] = useState<WalletDateFilterValue>(() => ({
     mode: "month",
@@ -53,6 +61,12 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
       })
       .catch((err) => console.error("Gagal load transaksi:", err));
 
+    getWalletsWithSummary()
+      .then((data) => {
+        if (active) setWallets(data);
+      })
+      .catch((err) => console.error("Gagal memuat data dompet:", err));
+
     return () => {
       active = false;
     };
@@ -62,6 +76,26 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
     return transactions.filter((t) => !isWalletTransferMovement(t));
   }, [transactions]);
 
+  const walletTransactions = useMemo(() => {
+    if (selectedWalletId === "all") return cashflowTransactions;
+
+    const selectedWallet = wallets.find(
+      (wallet) => wallet.id === selectedWalletId,
+    );
+    return cashflowTransactions.filter((transaction) => {
+      const walletId = transaction.walletId.trim();
+      if (walletId) {
+        return walletId === selectedWalletId;
+      }
+
+      return (
+        selectedWallet !== undefined &&
+        (transaction.paymentMethod || "").trim().toLowerCase() ===
+          selectedWallet.name.trim().toLowerCase()
+      );
+    });
+  }, [cashflowTransactions, selectedWalletId, wallets]);
+
   const categories = useMemo(() => {
     return Array.from(
       new Set(cashflowTransactions.map((t) => t.category).filter(Boolean)),
@@ -70,10 +104,10 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
 
   const periodTransactions = useMemo(
     () =>
-      cashflowTransactions.filter((transaction) =>
+      walletTransactions.filter((transaction) =>
         isTransactionInDateFilter(transaction.createdAt, dateFilter),
       ),
-    [cashflowTransactions, dateFilter],
+    [dateFilter, walletTransactions],
   );
 
   const periodSummary = useMemo(() => {
@@ -155,14 +189,19 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
         onSearchChange={setSearch}
         typeFilter={typeFilter}
         onTypeFilterChange={setTypeFilter}
+        wallets={wallets}
+        selectedWalletId={selectedWalletId}
+        onWalletChange={setSelectedWalletId}
         categories={categories}
         selectedCategory={selectedCategory}
         onCategoryChange={setSelectedCategory}
         onExport={handleExportPdf}
       />
 
-      <MonthlyCashflowCard
+      <CashflowChartCard
         periodLabel={getPeriodLabel(dateFilter)}
+        filter={dateFilter}
+        transactions={periodTransactions}
         income={periodSummary.income}
         expense={periodSummary.expense}
         net={periodSummary.net}

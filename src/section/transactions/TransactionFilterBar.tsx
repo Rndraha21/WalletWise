@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, Search } from "lucide-react";
+import type { WalletWithBalance } from "../../db";
 
 export type TransactionTypeFilter = "all" | "expense" | "income";
 
@@ -8,6 +9,9 @@ interface TransactionFilterBarProps {
   onSearchChange: (val: string) => void;
   typeFilter: TransactionTypeFilter;
   onTypeFilterChange: (type: TransactionTypeFilter) => void;
+  wallets: WalletWithBalance[];
+  selectedWalletId: string;
+  onWalletChange: (walletId: string) => void;
   categories: string[];
   selectedCategory: string;
   onCategoryChange: (cat: string) => void;
@@ -19,12 +23,19 @@ export function TransactionFilterBar({
   onSearchChange,
   typeFilter,
   onTypeFilterChange,
+  wallets,
+  selectedWalletId,
+  onWalletChange,
   categories,
   selectedCategory,
   onCategoryChange,
   onExport,
 }: TransactionFilterBarProps) {
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
+  const [showWalletPicker, setShowWalletPicker] = useState(false);
+  const selectedWallet = wallets.find(
+    (wallet) => wallet.id === selectedWalletId,
+  );
 
   return (
     <div className="space-y-3">
@@ -58,6 +69,7 @@ export function TransactionFilterBar({
             onTypeFilterChange("all");
             onCategoryChange("all");
             setShowCategoryPicker(false);
+            setShowWalletPicker(false);
           }}
           className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
             typeFilter === "all" && selectedCategory === "all"
@@ -94,7 +106,10 @@ export function TransactionFilterBar({
 
         <button
           type="button"
-          onClick={() => setShowCategoryPicker((prev) => !prev)}
+          onClick={() => {
+            setShowWalletPicker(false);
+            setShowCategoryPicker((prev) => !prev);
+          }}
           className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
             selectedCategory !== "all"
               ? "bg-primary text-white"
@@ -103,7 +118,60 @@ export function TransactionFilterBar({
         >
           {selectedCategory === "all" ? "Kategori" : selectedCategory}
         </button>
+        {wallets.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setShowCategoryPicker(false);
+              setShowWalletPicker((prev) => !prev);
+            }}
+            aria-label="Filter dompet"
+            className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              selectedWalletId !== "all"
+                ? "bg-primary text-white"
+                : "bg-surface border border-border text-neutral-dark"
+            }`}
+          >
+            {selectedWallet?.name ?? "Dompet"}
+          </button>
+        )}
       </div>
+
+      {showWalletPicker && wallets.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 rounded-2xl bg-surface border border-border p-3">
+          <button
+            type="button"
+            onClick={() => {
+              onWalletChange("all");
+              setShowWalletPicker(false);
+            }}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              selectedWalletId === "all"
+                ? "bg-primary text-white"
+                : "bg-bg text-neutral-dark"
+            }`}
+          >
+            Semua Dompet
+          </button>
+          {wallets.map((wallet) => (
+            <button
+              key={wallet.id}
+              type="button"
+              onClick={() => {
+                onWalletChange(wallet.id);
+                setShowWalletPicker(false);
+              }}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                selectedWalletId === wallet.id
+                  ? "bg-primary text-white"
+                  : "bg-bg text-neutral-dark"
+              }`}
+            >
+              {wallet.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Picker Kategori */}
       {showCategoryPicker && categories.length > 0 && (

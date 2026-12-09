@@ -60,6 +60,7 @@ export function RecentTransactionsSection({
             const isIncome = item.type === "income";
             const sign = isIncome ? "+" : "-";
             const amountColor = isIncome ? "text-primary" : "text-neutral-dark";
+            const note = item.note.trim();
             const iconBoxStyle = isIncome
               ? "bg-primary/12 text-primary"
               : "bg-bg text-neutral-dark";
@@ -90,10 +91,11 @@ export function RecentTransactionsSection({
 
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-neutral-dark truncate">
-                      {item.title}
+                      {note || item.category}
                     </p>
                     <p className="text-xs text-neutral-muted truncate">
-                      {formatShortDate(item.createdAt)} • {item.category}
+                      {formatShortDate(item.createdAt)}
+                      {note && ` • ${item.category}`}
                     </p>
                   </div>
                 </div>

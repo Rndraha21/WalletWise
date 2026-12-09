@@ -42,6 +42,7 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
               const isIncome = item.type === "income";
               const sign = isIncome ? "+" : "-";
               const timeStr = formatTime(item.createdAt);
+              const note = item.note.trim();
 
               return (
                 <button
@@ -66,13 +67,13 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
 
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-neutral-dark truncate">
-                        {item.title}
+                        {note || item.category}
                       </p>
-                      <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs text-neutral-muted">
+                      {note && (
+                        <p className="mt-0.5 text-xs text-neutral-muted truncate">
                           {item.category}
-                        </span>
-                      </div>
+                        </p>
+                      )}
                     </div>
                   </div>
 
