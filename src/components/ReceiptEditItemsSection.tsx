@@ -35,7 +35,7 @@ export function ReceiptEditItemsSection({
         <button
           type="button"
           onClick={onAddItem}
-          className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/15 transition-colors"
+          className="inline-flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/15 transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Tambah Item</span>
@@ -51,7 +51,7 @@ export function ReceiptEditItemsSection({
                 key={item.id}
                 className="rounded-xl bg-bg border border-border p-3 space-y-2"
               >
-                <div className="flex items-center justify-between text-[11px] text-neutral-muted">
+                <div className="flex items-center justify-between text-xs text-neutral-muted">
                   <span>Item #{index + 1}</span>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-neutral-dark tabular-nums">
@@ -69,7 +69,7 @@ export function ReceiptEditItemsSection({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-[11px] text-neutral-muted">
+                  <label className="block text-xs text-neutral-muted">
                     Nama Item
                   </label>
                   <input
@@ -85,7 +85,7 @@ export function ReceiptEditItemsSection({
 
                 <div className="grid grid-cols-3 gap-2">
                   <div className="space-y-1">
-                    <label className="block text-[11px] text-neutral-muted">
+                    <label className="block text-xs text-neutral-muted">
                       Qty
                     </label>
                     <input
@@ -104,7 +104,7 @@ export function ReceiptEditItemsSection({
                   </div>
 
                   <div className="col-span-2 space-y-1">
-                    <label className="block text-[11px] text-neutral-muted">
+                    <label className="block text-xs text-neutral-muted">
                       Harga Satuan (Rp)
                     </label>
                     <input
@@ -126,7 +126,7 @@ export function ReceiptEditItemsSection({
             );
           })}
 
-          <div className="flex items-center justify-between pt-0.5 text-[11px]">
+          <div className="flex items-center justify-between pt-0.5 text-xs">
             <span className="text-neutral-muted">Total dari Item</span>
             <span className="font-bold text-primary tabular-nums">
               {formatRupiah(itemsTotal)}

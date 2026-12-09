@@ -448,7 +448,7 @@ export function AddBudgetPage() {
               <h3 className="text-sm font-bold text-neutral-dark">
                 Batas budget total
               </h3>
-              <p className="mt-0.5 text-[11px] text-neutral-muted">
+              <p className="mt-0.5 text-xs text-neutral-muted">
                 Total tidak bisa lebih kecil dari jumlah batas kategori.
               </p>
             </div>
@@ -482,7 +482,7 @@ export function AddBudgetPage() {
               <h3 className="text-sm font-bold text-neutral-dark">
                 Batas per kategori
               </h3>
-              <p className="mt-0.5 text-[11px] text-neutral-muted">
+              <p className="mt-0.5 text-xs text-neutral-muted">
                 Pilih kategori dan tentukan batasnya jika diperlukan.
               </p>
             </div>
@@ -520,7 +520,7 @@ export function AddBudgetPage() {
             </div>
 
             {availableCategories.length === 0 && categoryLimits.length > 0 && (
-              <p className="text-[11px] text-neutral-muted">
+              <p className="text-xs text-neutral-muted">
                 Semua kategori pengeluaran sudah memiliki batas.
               </p>
             )}
@@ -542,7 +542,7 @@ export function AddBudgetPage() {
                         <p className="truncate text-xs font-semibold text-neutral-dark">
                           {categoryName}
                         </p>
-                        <p className="mt-0.5 text-[10px] text-neutral-muted">
+                        <p className="mt-0.5 text-xs text-neutral-muted">
                           Batas pengeluaran
                         </p>
                       </div>
@@ -550,7 +550,7 @@ export function AddBudgetPage() {
                         Batas kategori {categoryName}
                       </label>
                       <div className="flex w-28 shrink-0 items-center rounded-lg border border-border bg-surface px-2">
-                        <span className="mr-1 text-[10px] text-neutral-muted">
+                        <span className="mr-1 text-xs text-neutral-muted">
                           Rp
                         </span>
                         <input

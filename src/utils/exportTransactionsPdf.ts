@@ -50,7 +50,7 @@ function fmtDateTime(dateStr: string) {
   return `${fmtDateShort(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// ---------- Terbilang (angka -> huruf, Bahasa Indonesia) ----------
+// ---------- Terbilang (angka -> huruf, Bahasa Indonesia dan Inggris) ----------
 const SATUAN = [
   "",
   "satu",
@@ -105,6 +105,74 @@ function terbilang(amount: number): string {
   return `${amount < 0 ? "Minus " : ""}${titled} Rupiah`;
 }
 
+const ENGLISH_ONES = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+  "Seventeen",
+  "Eighteen",
+  "Nineteen",
+];
+
+const ENGLISH_TENS = [
+  "",
+  "",
+  "Twenty",
+  "Thirty",
+  "Forty",
+  "Fifty",
+  "Sixty",
+  "Seventy",
+  "Eighty",
+  "Ninety",
+];
+
+function toEnglishWords(n: number): string {
+  if (n < 20) return ENGLISH_ONES[n];
+  if (n < 100) {
+    const rest = n % 10;
+    return `${ENGLISH_TENS[Math.floor(n / 10)]}${rest ? `-${toEnglishWords(rest)}` : ""}`;
+  }
+  if (n < 1000) {
+    const rest = n % 100;
+    return `${toEnglishWords(Math.floor(n / 100))} Hundred${rest ? ` ${toEnglishWords(rest)}` : ""}`;
+  }
+  if (n < 1_000_000) {
+    const rest = n % 1000;
+    return `${toEnglishWords(Math.floor(n / 1000))} Thousand${rest ? ` ${toEnglishWords(rest)}` : ""}`;
+  }
+  if (n < 1_000_000_000) {
+    const rest = n % 1_000_000;
+    return `${toEnglishWords(Math.floor(n / 1_000_000))} Million${rest ? ` ${toEnglishWords(rest)}` : ""}`;
+  }
+  if (n < 1_000_000_000_000) {
+    const rest = n % 1_000_000_000;
+    return `${toEnglishWords(Math.floor(n / 1_000_000_000))} Billion${rest ? ` ${toEnglishWords(rest)}` : ""}`;
+  }
+  const rest = n % 1_000_000_000_000;
+  return `${toEnglishWords(Math.floor(n / 1_000_000_000_000))} Trillion${rest ? ` ${toEnglishWords(rest)}` : ""}`;
+}
+
+function terbilangEnglish(amount: number): string {
+  const value = Math.round(Math.abs(amount));
+  const words = value === 0 ? "Zero" : toEnglishWords(value);
+  return `${amount < 0 ? "Negative " : ""}${words} Rupiah`;
+}
+
 function loadImageAsDataUrl(src: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -137,7 +205,7 @@ function bilingual(
   align: Align = "left",
   bold = false,
   idSize = 9,
-  enSize = 8,
+  enSize = 9,
 ) {
   doc.setFont("helvetica", bold ? "bold" : "normal");
   doc.setFontSize(idSize);
@@ -187,7 +255,7 @@ function drawPageHeader(
   doc.text("Wallet Wise", textStartX, 19);
 
   doc.setFont("helvetica", "italic");
-  doc.setFontSize(8.5);
+  doc.setFontSize(9);
   doc.setTextColor(...BRAND);
   doc.text("track smart, spend wise", textStartX, 25);
 
@@ -201,7 +269,7 @@ function drawPageHeader(
   doc.text("STATEMENT OF FINANCIAL TRANSACTION", RIGHT, 20, { align: "right" });
 
   doc.setFont("helvetica", "italic");
-  doc.setFontSize(8.5);
+  doc.setFontSize(9);
   doc.setTextColor(...TEXT);
   doc.text(`Halaman ${page} dari ${total}`, RIGHT, 29, { align: "right" });
   doc.setTextColor(...MUTED);
@@ -214,7 +282,7 @@ function drawPageHeader(
 
 function drawFooter(doc: jsPDF) {
   doc.setFont("helvetica", "italic");
-  doc.setFontSize(7.5);
+  doc.setFontSize(9);
   doc.setTextColor(...MUTED);
   doc.text(
     "Dokumen ini dibuat otomatis oleh Wallet Wise dan sah tanpa tanda tangan.",
@@ -350,7 +418,7 @@ export async function exportTransactionsToPdf({
     let detailY = 68;
     if (accountName) {
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
+      doc.setFontSize(9);
       doc.setTextColor(...TEXT);
       doc.text(walletName!, M + 3, detailY, {
         maxWidth: 82,
@@ -367,7 +435,7 @@ export async function exportTransactionsToPdf({
           : null;
     if (accountNumber && accountNumberLabel) {
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
+      doc.setFontSize(9);
       doc.setTextColor(...TEXT);
       doc.text(`${accountNumberLabel}: ${accountNumber}`, M + 3, detailY, {
         maxWidth: 82,
@@ -473,7 +541,7 @@ export async function exportTransactionsToPdf({
           ],
     headStyles: { fillColor: HEAD_BG, minCellHeight: 11 },
     styles: {
-      fontSize: 8.5,
+      fontSize: 9,
       textColor: TEXT,
       valign: "top",
       cellPadding: { top: 2.5, bottom: 2.5, left: 2, right: 2 },
@@ -499,7 +567,7 @@ export async function exportTransactionsToPdf({
           "center",
           true,
           9,
-          7.5,
+          9,
         );
         doc.setDrawColor(255, 255, 255);
         doc.setLineWidth(0.6);
@@ -550,13 +618,19 @@ export async function exportTransactionsToPdf({
       ?.finalY ?? lastY + 40;
 
   const wordsText = terbilang(closingBalance);
+  const englishWordsText = terbilangEnglish(closingBalance);
   const boxW = RIGHT - M;
   const textW = boxW - 6;
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  const wordLines = doc.splitTextToSize(`# ${wordsText} #`, textW) as string[];
-  const boxH = 10 + wordLines.length * 4.6;
+  const wordLines = doc.splitTextToSize(`${wordsText}`, textW) as string[];
+  doc.setFont("helvetica", "italic");
+  const englishWordLines = doc.splitTextToSize(
+    `${englishWordsText}`,
+    textW,
+  ) as string[];
+  const boxH = 10 + (wordLines.length + englishWordLines.length) * 4.6;
 
   let boxY = afterSummaryY + 6;
   if (boxY + boxH > 280) {
@@ -569,7 +643,7 @@ export async function exportTransactionsToPdf({
   doc.rect(M, boxY, boxW, boxH);
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.5);
+  doc.setFontSize(9);
   doc.setTextColor(...TEXT);
   doc.text("Terbilang /", M + 3, boxY + 5.5);
   doc.setFont("helvetica", "italic");
@@ -580,6 +654,9 @@ export async function exportTransactionsToPdf({
   doc.setFontSize(9);
   doc.setTextColor(...TEXT);
   doc.text(wordLines, M + 3, boxY + 11);
+  doc.setFont("helvetica", "italic");
+  doc.setTextColor(...MUTED);
+  doc.text(englishWordLines, M + 3, boxY + 11 + wordLines.length * 4.6);
 
   // ---------- Header, nomor halaman, footer di semua halaman ----------
   const total = doc.getNumberOfPages();

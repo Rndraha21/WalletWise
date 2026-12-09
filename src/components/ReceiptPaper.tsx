@@ -8,8 +8,7 @@ interface ReceiptPaperProps {
 
 export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
   const isIncome = transaction.type === "income";
-  const isDebtDisbursement =
-    transaction.debtMovementType === "disbursement";
+  const isDebtDisbursement = transaction.debtMovementType === "disbursement";
   const isDebtOriginationFee =
     transaction.debtMovementType === "origination_fee";
   const items = transaction.items ?? [];
@@ -22,7 +21,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
       />
 
       <div>
-        <p className="text-[10px] text-center mb-4 font-mono uppercase tracking-widest text-neutral-muted">
+        <p className="text-xs text-center mb-4 font-mono uppercase tracking-widest text-neutral-muted">
           WALLET WISE
         </p>
         <p className="text-[12px] font-mono uppercase tracking-widest text-neutral-muted">
@@ -36,10 +35,9 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
               : isDebtOriginationFee
                 ? "Biaya awal pinjaman"
                 : transaction.type === "expense"
-                ? "Pengeluaran"
-                : "Pemasukan"}{" "}
-            •{" "}
-            {transaction.category}
+                  ? "Pengeluaran"
+                  : "Pemasukan"}{" "}
+            • {transaction.category}
           </span>
         </p>
         <h1 className="text-base font-bold text-neutral-dark">
@@ -47,7 +45,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
         </h1>
       </div>
 
-      <div className="mt-4 space-y-1 font-mono text-[11px] text-neutral-muted">
+      <div className="mt-4 space-y-1 font-mono text-xs text-neutral-muted">
         <div className="flex justify-between">
           <span>Tanggal</span>
           <span className="text-neutral-dark">
@@ -57,7 +55,9 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
         {transaction.paymentMethod && (
           <div className="flex justify-between">
             <span>{isIncome ? "Ke" : "Dari"}</span>
-            <span className="text-neutral-dark">{transaction.paymentMethod}</span>
+            <span className="text-neutral-dark">
+              {transaction.paymentMethod}
+            </span>
           </div>
         )}
       </div>
@@ -76,7 +76,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
                   {formatRupiah(item.subtotal)}
                 </span>
               </div>
-              <p className="text-[10px] text-neutral-muted tabular-nums">
+              <p className="text-xs text-neutral-muted tabular-nums">
                 {item.qty} x {formatRupiah(item.price)}
               </p>
             </div>
@@ -94,7 +94,7 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
       </div>
 
       {transaction.note && items.length > 0 && (
-        <p className="mt-3 font-mono text-[10px] text-neutral-muted">
+        <p className="mt-3 font-mono text-xs text-neutral-muted">
           Catatan: {transaction.note}
         </p>
       )}
@@ -102,7 +102,9 @@ export function ReceiptPaper({ transaction }: ReceiptPaperProps) {
       <hr className="my-4 border-dashed border-neutral-dark/25" />
 
       <div className="flex items-center justify-between font-mono">
-        <span className="text-xs font-bold uppercase tracking-wider">Total</span>
+        <span className="text-xs font-bold uppercase tracking-wider">
+          Total
+        </span>
         <span
           className={`text-base font-bold tabular-nums ${
             isIncome ? "text-primary" : "text-danger"

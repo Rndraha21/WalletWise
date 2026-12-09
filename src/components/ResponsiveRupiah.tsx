@@ -33,7 +33,10 @@ export function ResponsiveRupiah({
       if (availableWidth === 0 || naturalWidth === 0) return;
 
       const scale = Math.min(1, (availableWidth / naturalWidth) * 0.98);
-      value.style.fontSize = `${Math.max(0.65, scale)}em`;
+      const baseFontSize = Number.parseFloat(
+        window.getComputedStyle(value).fontSize,
+      );
+      value.style.fontSize = `${Math.max(12, baseFontSize * scale)}px`;
     }
 
     fitValue();

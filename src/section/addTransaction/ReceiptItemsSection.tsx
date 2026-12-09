@@ -69,7 +69,7 @@ export function ReceiptItemsSection({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-text">Rincian Item</h2>
-          <p className="text-[11px] text-neutral-muted">
+          <p className="text-xs text-neutral-muted">
             Catat 1 atau lebih item untuk pengeluaran maupun pemasukan
           </p>
         </div>
@@ -94,7 +94,7 @@ export function ReceiptItemsSection({
                 className="rounded-xl bg-bg p-3 border border-border space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-neutral-muted">
+                  <span className="text-xs font-semibold text-neutral-muted">
                     Item #{idx + 1}
                   </span>
                   <button
@@ -119,7 +119,7 @@ export function ReceiptItemsSection({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-neutral-muted mb-1">
+                    <label className="block text-xs text-neutral-muted mb-1">
                       Jumlah (Qty)
                     </label>
                     <input
@@ -142,7 +142,7 @@ export function ReceiptItemsSection({
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-neutral-muted mb-1">
+                    <label className="block text-xs text-neutral-muted mb-1">
                       Harga Satuan (Rp)
                     </label>
                     <input

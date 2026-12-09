@@ -129,7 +129,7 @@ export function WalletCardsCarousel({
                     <div className="relative z-10 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         {showType && (
-                          <p className="text-[11px] text-white/70">
+                          <p className="text-xs text-white/70">
                             {typeLabel}
                           </p>
                         )}
@@ -139,7 +139,7 @@ export function WalletCardsCarousel({
                       </div>
                       {hasNumber && (
                         <div className="min-w-0 text-right">
-                          <p className="text-[11px] text-white/70">
+                          <p className="text-xs text-white/70">
                             {numberLabel}
                           </p>
                           <div className="flex items-center justify-end gap-1.5">
@@ -155,7 +155,7 @@ export function WalletCardsCarousel({
                     </div>
 
                     <div className="relative z-10">
-                      <p className="text-[11px] text-white/70">
+                      <p className="text-xs text-white/70">
                         Saldo saat ini
                       </p>
                       <p className="text-2xl font-bold tabular-nums">

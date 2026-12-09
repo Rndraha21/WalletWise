@@ -166,13 +166,13 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
   const points = useMemo(() => getOutstandingPoints(debts), [debts]);
   const width = 360;
   const height = 152;
-  const left = 48;
   const right = 12;
   const top = 14;
   const bottom = 28;
+  const maximum = Math.max(1, ...points.map((point) => point.balance));
+  const left = Math.max(100, formatThousands(maximum).length * 9 + 12);
   const chartWidth = width - left - right;
   const chartHeight = height - top - bottom;
-  const maximum = Math.max(1, ...points.map((point) => point.balance));
   const firstTime = points[0]?.time ?? 0;
   const lastTime = points[points.length - 1]?.time ?? firstTime + 1;
   const timeRange = Math.max(1, lastTime - firstTime);
@@ -192,7 +192,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
           <h2 className="text-sm font-bold text-neutral-dark">
             Grafik sisa utang
           </h2>
-          <p className="mt-0.5 text-[10px] text-neutral-muted">
+          <p className="mt-0.5 text-xs text-neutral-muted">
             Denda yang dikonfirmasi ikut dihitung
           </p>
         </div>
@@ -232,7 +232,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
                     y={y + 3}
                     textAnchor="end"
                     className="fill-neutral-muted"
-                    fontSize="8"
+                    fontSize="15"
                   >
                     {value === 0 ? "0" : formatThousands(value)}
                   </text>
@@ -262,7 +262,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
               x={left}
               y={height - 6}
               className="fill-neutral-muted"
-              fontSize="8"
+              fontSize="15"
             >
               {formatDate(new Date(firstTime).toISOString())}
             </text>
@@ -271,7 +271,7 @@ function DebtOutstandingChart({ debts }: { debts: DebtSummary[] }) {
               y={height - 6}
               textAnchor="end"
               className="fill-neutral-muted"
-              fontSize="8"
+              fontSize="15"
             >
               {formatDate(new Date(lastTime).toISOString())}
             </text>
@@ -296,8 +296,8 @@ export function DebtsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>(
     () => getCachedDebtData()?.transactions ?? getCachedTransactions(),
   );
-  const [wallets, setWallets] = useState<WalletWithBalance[]>(
-    () => getCachedWallets(),
+  const [wallets, setWallets] = useState<WalletWithBalance[]>(() =>
+    getCachedWallets(),
   );
   const [loading, setLoading] = useState(() => getCachedDebtData() === null);
   const [loadError, setLoadError] = useState("");
@@ -711,7 +711,7 @@ export function DebtsPage() {
             <div className="rounded-2xl bg-primary p-4 text-white shadow-sm">
               <div className="flex items-center gap-2 text-white/80">
                 <CircleDollarSign className="h-4 w-4" />
-                <span className="text-[10px] font-semibold uppercase tracking-wide">
+                <span className="text-xs font-semibold uppercase tracking-wide">
                   Sisa Utang
                 </span>
               </div>
@@ -722,7 +722,7 @@ export function DebtsPage() {
             <div className="rounded-2xl bg-surface border border-border p-4 shadow-sm">
               <div className="flex items-center gap-2 text-neutral-muted">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
-                <span className="text-[10px] font-semibold uppercase tracking-wide">
+                <span className="text-xs font-semibold uppercase tracking-wide">
                   Sudah Dibayar
                 </span>
               </div>
@@ -770,7 +770,7 @@ export function DebtsPage() {
                     ? "Belum ada utang dicatat"
                     : "Tidak ada utang pada filter ini"}
                 </p>
-                <p className="mt-1 text-[11px] text-neutral-muted">
+                <p className="mt-1 text-xs text-neutral-muted">
                   Catat pinjaman supaya sisa kewajiban dan pembayarannya mudah
                   dipantau.
                 </p>
@@ -801,12 +801,12 @@ export function DebtsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <span
-                          className={`shrink-0 mb-2 inline-block rounded-full px-2 py-1 text-[10px] font-semibold ${
+                          className={`shrink-0 mb-2 inline-block rounded-full px-2 py-1 text-xs font-semibold ${
                             isPaid
                               ? "bg-primary/10 text-primary"
                               : isOverdue
                                 ? "bg-danger/10 text-danger"
-                                : "bg-amber-100 text-amber-800"
+                                : "bg-warning/10 text-warning"
                           }`}
                         >
                           {isPaid
@@ -819,7 +819,7 @@ export function DebtsPage() {
                           {debt.title}
                         </h3>
                         {debt.lender && (
-                          <p className="mt-0.5 text-[10px] text-neutral-muted">
+                          <p className="mt-0.5 text-xs text-neutral-muted">
                             Pemberi pinjaman: {debt.lender}
                           </p>
                         )}
@@ -858,7 +858,7 @@ export function DebtsPage() {
                     </div>
 
                     {debt.description && (
-                      <p className="text-[11px] leading-relaxed text-neutral-muted">
+                      <p className="text-xs leading-relaxed text-neutral-muted">
                         {debt.description}
                       </p>
                     )}
@@ -868,7 +868,7 @@ export function DebtsPage() {
                         <p className="text-[12px] text-neutral-muted">
                           Pokok pinjaman
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-xs font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.amount)}
                         </p>
                       </div>
@@ -876,7 +876,7 @@ export function DebtsPage() {
                         <p className="text-[12px] text-neutral-muted">
                           Dana bersih
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-xs font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.netDisbursement)}
                         </p>
                       </div>
@@ -885,7 +885,7 @@ export function DebtsPage() {
                           <p className="text-[12px] text-neutral-muted">
                             Total jadwal
                           </p>
-                          <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
+                          <p className="mt-0.5 text-xs font-semibold text-neutral-dark tabular-nums">
                             {formatRupiah(debt.initialObligation)}
                           </p>
                         </div>
@@ -894,7 +894,7 @@ export function DebtsPage() {
                         <p className="text-[12px] text-neutral-muted">
                           Denda dikonfirmasi
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-xs font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.lateFees)}
                         </p>
                       </div>
@@ -902,7 +902,7 @@ export function DebtsPage() {
                         <p className="text-[12px] text-neutral-muted">
                           Sudah dibayar
                         </p>
-                        <p className="mt-0.5 text-[11px] font-semibold text-neutral-dark tabular-nums">
+                        <p className="mt-0.5 text-xs font-semibold text-neutral-dark tabular-nums">
                           {formatRupiah(debt.paidAmount)}
                         </p>
                       </div>
@@ -910,7 +910,7 @@ export function DebtsPage() {
                         <p className="text-[12px] text-neutral-muted">
                           Sisa kewajiban
                         </p>
-                        <p className="mt-0.5 text-[11px] font-bold text-primary tabular-nums">
+                        <p className="mt-0.5 text-xs font-bold text-primary tabular-nums">
                           {formatRupiah(debt.remaining)}
                         </p>
                       </div>
@@ -964,7 +964,7 @@ export function DebtsPage() {
 
                     {debt.installments.length > 0 && (
                       <details className="rounded-xl border border-border px-3 py-2">
-                        <summary className="cursor-pointer text-[10px] font-semibold text-neutral-dark">
+                        <summary className="cursor-pointer text-xs font-semibold text-neutral-dark">
                           Jadwal cicilan ({debt.installments.length})
                         </summary>
                         <div className="mt-2 divide-y divide-border">
@@ -978,7 +978,7 @@ export function DebtsPage() {
                             return (
                               <div
                                 key={installment.id}
-                                className="flex items-center justify-between gap-3 py-2 text-[10px]"
+                                className="flex items-center justify-between gap-3 py-2 text-xs"
                               >
                                 <span className="min-w-0 text-neutral-muted">
                                   Cicilan {installment.sequence} ·{" "}
@@ -1009,14 +1009,14 @@ export function DebtsPage() {
 
                     {debt.fees.length > 0 && (
                       <details className="rounded-xl border border-border px-3 py-2">
-                        <summary className="cursor-pointer text-[10px] font-semibold text-neutral-dark">
+                        <summary className="cursor-pointer text-xs font-semibold text-neutral-dark">
                           Rincian biaya ({debt.fees.length})
                         </summary>
                         <div className="mt-2 divide-y divide-border">
                           {debt.fees.map((fee) => (
                             <div
                               key={fee.id}
-                              className="flex items-center justify-between gap-3 py-2 text-[10px]"
+                              className="flex items-center justify-between gap-3 py-2 text-xs"
                             >
                               <span className="min-w-0">
                                 <span className="block truncate font-semibold text-neutral-dark">
@@ -1043,7 +1043,7 @@ export function DebtsPage() {
 
                     {debt.penaltyEstimate.total > 0 && (
                       <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                        <p className="text-[10px] font-semibold text-amber-900">
+                        <p className="text-xs font-semibold text-amber-900">
                           Estimasi denda belum masuk ke sisa kewajiban
                         </p>
                         <p className="mt-1 text-xs font-bold text-amber-900">
@@ -1053,7 +1053,7 @@ export function DebtsPage() {
                           type="button"
                           disabled={savingFee}
                           onClick={() => confirmPenaltyEstimate(debt)}
-                          className="mt-2 w-full rounded-lg bg-amber-700 px-3 py-2 text-[10px] font-semibold text-white disabled:opacity-50"
+                          className="mt-2 w-full rounded-lg bg-amber-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                         >
                           Konfirmasi denda sesuai tagihan
                         </button>
@@ -1062,7 +1062,7 @@ export function DebtsPage() {
 
                     {debt.payments.length > 0 && (
                       <details className="rounded-xl border border-border px-3 py-2">
-                        <summary className="cursor-pointer text-[10px] font-semibold text-neutral-dark">
+                        <summary className="cursor-pointer text-xs font-semibold text-neutral-dark">
                           Riwayat pembayaran ({debt.payments.length})
                         </summary>
                         <div className="mt-2 divide-y divide-border">
@@ -1078,14 +1078,14 @@ export function DebtsPage() {
                               className="flex w-full items-center justify-between gap-3 py-2 text-left"
                             >
                               <span className="min-w-0">
-                                <span className="block truncate text-[10px] font-semibold text-neutral-dark">
+                                <span className="block truncate text-xs font-semibold text-neutral-dark">
                                   {payment.paymentMethod}
                                 </span>
-                                <span className="block text-[9px] text-neutral-muted">
+                                <span className="block text-xs text-neutral-muted">
                                   {formatDate(payment.createdAt)}
                                 </span>
                               </span>
-                              <span className="shrink-0 text-[10px] font-semibold text-danger">
+                              <span className="shrink-0 text-xs font-semibold text-danger">
                                 -{formatRupiah(payment.amount)}
                               </span>
                             </button>
@@ -1111,14 +1111,14 @@ export function DebtsPage() {
                             setRepayment(null);
                             setActionError("");
                           }}
-                          className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[10px] font-semibold text-amber-900"
+                          className="rounded-xl border border-warning/25 bg-warning/20 px-3 py-2.5 text-xs font-semibold text-warning/70"
                         >
                           {isAddingFee ? "Tutup denda" : "Catat denda"}
                         </button>
                         <button
                           type="button"
                           onClick={() => openRepaymentForm(debt)}
-                          className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-2.5 text-[10px] font-semibold text-primary hover:bg-primary/15"
+                          className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-2.5 text-xs font-semibold text-primary hover:bg-primary/15"
                         >
                           {isRepaying ? "Tutup pembayaran" : "Bayar cicilan"}
                         </button>
@@ -1134,7 +1134,7 @@ export function DebtsPage() {
                         <div className="space-y-1">
                           <label
                             htmlFor={`fee-title-${debt.id}`}
-                            className="block text-[10px] font-semibold text-neutral-dark"
+                            className="block text-xs font-semibold text-neutral-dark"
                           >
                             Jenis denda / biaya
                           </label>
@@ -1155,12 +1155,12 @@ export function DebtsPage() {
                         <div className="space-y-1">
                           <label
                             htmlFor={`fee-amount-${debt.id}`}
-                            className="block text-[10px] font-semibold text-neutral-dark"
+                            className="block text-xs font-semibold text-neutral-dark"
                           >
                             Nominal aktual
                           </label>
                           <div className="flex items-center rounded-xl border border-border bg-surface px-3">
-                            <span className="mr-2 text-[10px] text-neutral-muted">
+                            <span className="mr-2 text-xs text-neutral-muted">
                               Rp
                             </span>
                             <input
@@ -1207,12 +1207,12 @@ export function DebtsPage() {
                         <div className="space-y-1">
                           <label
                             htmlFor={`repayment-amount-${debt.id}`}
-                            className="block text-[10px] font-semibold text-neutral-dark"
+                            className="block text-xs font-semibold text-neutral-dark"
                           >
                             Nominal pembayaran
                           </label>
                           <div className="flex items-center rounded-xl border border-border bg-surface px-3">
-                            <span className="mr-2 text-[10px] font-semibold text-neutral-muted">
+                            <span className="mr-2 text-xs font-semibold text-neutral-muted">
                               Rp
                             </span>
                             <input
@@ -1236,7 +1236,7 @@ export function DebtsPage() {
                               className="w-full bg-transparent py-2.5 text-xs text-neutral-dark focus:outline-none tabular-nums"
                             />
                           </div>
-                          <p className="text-[9px] text-neutral-muted">
+                          <p className="text-xs text-neutral-muted">
                             Maksimal {formatRupiah(debt.remaining)}. Pembayaran
                             otomatis dialokasikan ke tagihan tertua.
                           </p>
@@ -1257,7 +1257,7 @@ export function DebtsPage() {
                         {repayment.amount > 0 &&
                           selectedWallet &&
                           repayment.amount > selectedWallet.balance && (
-                            <p className="text-[10px] text-danger">
+                            <p className="text-xs text-danger">
                               Saldo {selectedWallet.name} tidak mencukupi.
                             </p>
                           )}

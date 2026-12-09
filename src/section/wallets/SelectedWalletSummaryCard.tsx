@@ -27,13 +27,13 @@ export function SelectedWalletSummaryCard({
     <section className="rounded-2xl bg-surface border border-border p-4 shadow-sm space-y-3">
       <div className="grid grid-cols-2 divide-x divide-border/70">
         <div className="pr-3">
-          <span className="text-[11px] text-neutral-muted">Pemasukan</span>
+          <span className="text-xs text-neutral-muted">Pemasukan</span>
           <p className="text-sm font-bold text-primary tabular-nums">
             +{formatRupiah(incomeTotal)}
           </p>
         </div>
         <div className="pl-3">
-          <span className="text-[11px] text-neutral-muted">Pengeluaran</span>
+          <span className="text-xs text-neutral-muted">Pengeluaran</span>
           <p className="text-sm font-bold text-danger tabular-nums">
             -{formatRupiah(expenseTotal)}
           </p>
@@ -41,7 +41,7 @@ export function SelectedWalletSummaryCard({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3">
-        <span className="text-[11px] text-neutral-muted">Selisih</span>
+        <span className="text-xs text-neutral-muted">Selisih</span>
         <p
           className={`text-sm font-bold tabular-nums ${
             cashflowDifference < 0 ? "text-danger" : "text-primary"

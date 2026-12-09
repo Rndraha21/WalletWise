@@ -29,7 +29,7 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
     <div className="space-y-4">
       {groups.map((group) => (
         <div key={group.dayKey} className="space-y-2">
-          <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-neutral-muted">
+          <div className="flex items-center justify-between px-1 text-xs font-semibold text-neutral-muted">
             <span>{group.label}</span>
             <span className="tabular-nums">
               {group.netTotal >= 0 ? "+" : "-"}
@@ -69,7 +69,7 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
                         {item.title}
                       </p>
                       <div className="mt-0.5 flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] text-neutral-muted">
+                        <span className="text-xs text-neutral-muted">
                           {item.category}
                         </span>
                       </div>
@@ -85,12 +85,12 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
                       {formatRupiah(item.amount)}
                     </p>
                     {timeStr && (
-                      <p className="text-[10px] text-neutral-muted tabular-nums">
+                      <p className="text-xs text-neutral-muted tabular-nums">
                         {timeStr}
                       </p>
                     )}
                     {item.paymentMethod && (
-                      <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                      <span className="rounded-md bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                         {item.paymentMethod}
                       </span>
                     )}

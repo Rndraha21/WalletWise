@@ -92,7 +92,7 @@ export function RecentTransactionsSection({
                     <p className="text-xs font-semibold text-neutral-dark truncate">
                       {item.title}
                     </p>
-                    <p className="text-[10px] text-neutral-muted truncate">
+                    <p className="text-xs text-neutral-muted truncate">
                       {formatShortDate(item.createdAt)} • {item.category}
                     </p>
                   </div>

@@ -561,7 +561,7 @@ export function AddTransactionPage() {
         />
 
         {isInsufficientBalance && (
-          <p className="text-[10px] text-center font-medium text-danger px-1">
+          <p className="text-xs text-center font-medium text-danger px-1">
             Saldo dompet sumber tidak mencukupi untuk transaksi ini.
           </p>
         )}

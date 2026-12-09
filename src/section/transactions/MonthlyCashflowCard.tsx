@@ -21,13 +21,13 @@ export function MonthlyCashflowCard({
     <section className="rounded-3xl bg-surface border border-border p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold text-neutral-muted">
+          <span className="text-xs font-semibold text-neutral-muted">
             Arus Kas {periodLabel}
           </span>
         </div>
 
         <span
-          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
             isHealthy
               ? "bg-primary/12 text-primary"
               : "bg-danger/12 text-danger"

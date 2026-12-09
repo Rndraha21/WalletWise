@@ -45,7 +45,7 @@ function InfoRow({
   return (
     <div className="flex items-center justify-between gap-3 py-3">
       <div className="min-w-0">
-        <p className="text-[11px] text-neutral-muted">{label}</p>
+        <p className="text-xs text-neutral-muted">{label}</p>
         <p className="text-xs font-semibold text-neutral-dark truncate tabular-nums">
           {value}
         </p>
@@ -285,7 +285,7 @@ export function WalletDetailPage() {
             {nameTouched && !isNameValid && (
               <p
                 id="edit-wallet-name-error"
-                className="text-[11px] text-danger"
+                className="text-xs text-danger"
               >
                 Nama dompet wajib diisi.
               </p>
@@ -395,7 +395,7 @@ export function WalletDetailPage() {
             {balanceTouched && !isInitialBalanceValid && (
               <p
                 id="edit-wallet-balance-error"
-                className="text-[11px] text-danger"
+                className="text-xs text-danger"
               >
                 Saldo awal wajib berupa angka bulat minimal 0.
               </p>
@@ -501,7 +501,7 @@ export function WalletDetailPage() {
               Hapus Dompet
             </button>
             {wallet.id === "wallet-cash" && (
-              <p className="text-center text-[11px] text-neutral-muted">
+              <p className="text-center text-xs text-neutral-muted">
                 Dompet Tunai default tidak dapat dihapus.
               </p>
             )}

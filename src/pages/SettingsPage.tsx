@@ -283,7 +283,7 @@ export function SettingsPage() {
       <PageBackHeader title="Pengaturan" onBack={handleBackRequest} />
 
       <section className="space-y-2.5">
-        <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+        <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-primary">
           Akun
         </h2>
 
@@ -338,7 +338,7 @@ export function SettingsPage() {
                 }`}
               />
               {profileTouched && !isProfileNameValid && (
-                <p className="mt-1 text-[11px] text-danger">
+                <p className="mt-1 text-xs text-danger">
                   Nama panggilan wajib diisi.
                 </p>
               )}
@@ -346,7 +346,7 @@ export function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setProfileAvatar(null)}
-                  className="text-[11px] font-semibold text-danger"
+                  className="text-xs font-semibold text-danger"
                 >
                   Hapus foto
                 </button>
@@ -382,7 +382,7 @@ export function SettingsPage() {
       </section>
 
       <section className="space-y-2.5">
-        <h2 className="px-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+        <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-primary">
           Konfigurasi
         </h2>
 
@@ -418,7 +418,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between gap-3 px-4 pb-4 pl-18">
                 <label
                   htmlFor="daily-reminder-time"
-                  className="text-[11px] text-neutral-muted"
+                  className="text-xs text-neutral-muted"
                 >
                   Pilih waktu pengingat
                 </label>
@@ -436,14 +436,14 @@ export function SettingsPage() {
             )}
             {dailyReminderError && (
               <div className="space-y-1 px-4 pb-3">
-                <p className="text-[11px] text-danger" role="alert">
+                <p className="text-xs text-danger" role="alert">
                   {dailyReminderError}
                 </p>
                 {exactAlarmPermissionRequired && (
                   <button
                     type="button"
                     onClick={() => void handleOpenAlarmSettings()}
-                    className="text-[11px] font-semibold text-primary underline"
+                    className="text-xs font-semibold text-primary underline"
                   >
                     Buka pengaturan Alarms & reminders
                   </button>
@@ -461,7 +461,7 @@ export function SettingsPage() {
             </div>
             <div className="min-w-0 flex-1">
               <h3 className="text-sm font-semibold text-neutral-dark">Tema</h3>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-muted">
                 {themeMode === "light"
                   ? "Terang"
                   : themeMode === "dark"
@@ -483,7 +483,7 @@ export function SettingsPage() {
               <h3 className="text-sm font-semibold text-neutral-dark">
                 Kategori kustom
               </h3>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-muted">
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-muted">
                 Kelola daftar kategori pemasukan dan pengeluaran.
               </p>
             </div>

@@ -58,7 +58,7 @@ export function WalletTransactionsList({
           {exportError}
         </p>
       )}
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1 border border-border/70 text-[11px] font-semibold">
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1 border border-border/70 text-xs font-semibold">
         {(
           [
             { id: "all", label: "Semua" },
@@ -103,7 +103,7 @@ export function WalletTransactionsList({
                   <p className="text-xs font-semibold text-neutral-dark truncate">
                     {tx.title}
                   </p>
-                  <p className="text-[11px] text-neutral-muted truncate">
+                  <p className="text-xs text-neutral-muted truncate">
                     {tx.category} • {formatReceiptDateTime(tx.createdAt)}
                   </p>
                 </div>

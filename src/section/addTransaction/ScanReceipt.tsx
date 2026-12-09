@@ -88,7 +88,7 @@ export function ScanReceipt({ onResult }: ScanReceiptSectionProps) {
         )}
         {error && <p className="text-xs text-red-600 text-center">{error}</p>}
 
-        <p className="text-[10px] text-neutral-muted text-center">
+        <p className="text-xs text-neutral-muted text-center">
           Foto dikirim ke layanan AI untuk dibaca dan tidak disimpan di
           aplikasi.
         </p>

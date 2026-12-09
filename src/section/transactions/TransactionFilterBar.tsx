@@ -114,7 +114,7 @@ export function TransactionFilterBar({
               onCategoryChange("all");
               setShowCategoryPicker(false);
             }}
-            className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${
               selectedCategory === "all"
                 ? "bg-primary text-white"
                 : "bg-bg text-neutral-dark"
@@ -130,7 +130,7 @@ export function TransactionFilterBar({
                 onCategoryChange(cat);
                 setShowCategoryPicker(false);
               }}
-              className={`rounded-full px-3 py-1 text-[11px] font-semibold ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
                 selectedCategory === cat
                   ? "bg-primary text-white"
                   : "bg-bg text-neutral-dark"

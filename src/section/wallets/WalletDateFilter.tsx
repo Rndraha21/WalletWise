@@ -397,7 +397,7 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
                       {WEEKDAYS.map((day) => (
                         <span
                           key={day}
-                          className="py-2 text-[10px] font-semibold text-neutral-muted"
+                          className="py-2 text-xs font-semibold text-neutral-muted"
                         >
                           {day}
                         </span>

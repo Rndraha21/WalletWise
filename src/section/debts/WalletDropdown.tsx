@@ -85,7 +85,7 @@ export function WalletDropdown({
                     <span className="block truncate font-semibold">
                       {wallet.name}
                     </span>
-                    <span className="block text-[10px] text-neutral-muted">
+                    <span className="block text-xs text-neutral-muted">
                       Saldo {formatRupiah(wallet.balance)}
                     </span>
                   </span>

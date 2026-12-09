@@ -37,7 +37,7 @@ export function TransactionAmount({
 
   return (
     <section className="rounded-2xl bg-surface p-5 shadow-sm border border-border/60 text-center space-y-2.5">
-      <p className="text-[11px] font-semibold tracking-wider uppercase text-neutral-muted">
+      <p className="text-xs font-semibold tracking-wider uppercase text-neutral-muted">
         Nominal Transaksi
       </p>
 
@@ -68,7 +68,7 @@ export function TransactionAmount({
       {/* Slot tinggi tetap agar kartu tidak nge-stretch saat biaya admin diinput */}
       <div className="min-h-4 flex items-center justify-center">
         {showFeeDetail ? (
-          <p className="text-[11px] font-medium text-neutral-muted tabular-nums">
+          <p className="text-xs font-medium text-neutral-muted tabular-nums">
             Total:{" "}
             <span className="font-semibold text-neutral-dark">
               Rp{formatThousands(totalWithFee)}
@@ -77,7 +77,7 @@ export function TransactionAmount({
           </p>
         ) : (
           <span
-            className="text-[11px] opacity-0 select-none"
+            className="text-xs opacity-0 select-none"
             aria-hidden="true"
           >
             Total: Rp0 (termasuk admin Rp0)

@@ -77,7 +77,7 @@ export function BalanceCardSection({
         <div className="grid grid-cols-2 gap-2.5">
           <div className="flex items-center gap-2 rounded-2xl bg-white/10 px-2.5 py-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-white/80">Pemasukan</p>
+              <p className="text-xs text-white/80">Pemasukan</p>
               <p className="text-xs sm:text-sm font-bold tabular-nums leading-snug">
                 {isBalanceHidden ? "+Rp•••••" : `+${formatIDR(income)}`}
               </p>
@@ -86,7 +86,7 @@ export function BalanceCardSection({
 
           <div className="flex items-center gap-2 rounded-2xl bg-neutral-dark/20 px-2.5 py-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-white/80">Pengeluaran</p>
+              <p className="text-xs text-white/80">Pengeluaran</p>
               <p className="text-xs sm:text-sm font-bold tabular-nums leading-snug">
                 {isBalanceHidden ? "-Rp•••••" : `-${formatIDR(expense)}`}
               </p>

@@ -189,7 +189,7 @@ export function CategoryPickerGrid({
                 <IconComp className="w-5 h-5" />
               </span>
               <span
-                className={`text-[11px] leading-tight text-center line-clamp-1 ${
+                className={`text-xs leading-tight text-center line-clamp-1 ${
                   isSelected
                     ? "font-semibold text-primary"
                     : "text-neutral-muted"
@@ -211,7 +211,7 @@ export function CategoryPickerGrid({
             <span className="w-12 h-12 rounded-full flex items-center justify-center border border-dashed border-primary bg-primary/10 text-primary hover:bg-primary/15 transition-colors">
               <PlusOutlineOrSolid active={showAddForm} />
             </span>
-            <span className="text-[11px] font-semibold text-primary leading-tight text-center">
+            <span className="text-xs font-semibold text-primary leading-tight text-center">
               Tambah
             </span>
           </button>
@@ -238,7 +238,7 @@ export function CategoryPickerGrid({
               )}
             </span>
             <span
-              className={`text-[11px] leading-tight text-center ${
+              className={`text-xs leading-tight text-center ${
                 expandedOthers
                   ? "font-semibold text-primary"
                   : "text-neutral-muted"

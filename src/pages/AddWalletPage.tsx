@@ -142,7 +142,7 @@ export function AddWalletPage() {
             }`}
           />
           {nameTouched && !isNameValid && (
-            <p id="wallet-name-error" className="text-[11px] text-danger">
+            <p id="wallet-name-error" className="text-xs text-danger">
               Nama dompet wajib diisi.
             </p>
           )}
@@ -247,7 +247,7 @@ export function AddWalletPage() {
             }`}
           />
           {balanceTouched && !isInitialBalanceValid && (
-            <p id="wallet-balance-error" className="text-[11px] text-danger">
+            <p id="wallet-balance-error" className="text-xs text-danger">
               Saldo awal wajib berupa angka bulat minimal 0.
             </p>
           )}

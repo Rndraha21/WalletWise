@@ -232,7 +232,7 @@ export function CustomCategoriesPage() {
         <p className="text-xs text-neutral-muted">
           Tambah, ubah, atau hapus kategori transaksi kustom.
         </p>
-        <p className="text-[11px] text-neutral-muted">
+        <p className="text-xs text-neutral-muted">
           Transaksi lama tetap tersimpan meskipun kategorinya dihapus.
         </p>
       </header>
@@ -274,7 +274,7 @@ export function CustomCategoriesPage() {
             <h2 className="text-sm font-semibold text-neutral-dark">
               Daftar kategori
             </h2>
-            <p className="mt-0.5 text-[11px] text-neutral-muted">
+            <p className="mt-0.5 text-xs text-neutral-muted">
               {transactionsLoading
                 ? "Memeriksa penggunaan kategori..."
                 : "Pilih kategori untuk mengubah atau menghapusnya."}
@@ -315,12 +315,12 @@ export function CustomCategoriesPage() {
               className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-xs text-neutral-dark focus:border-primary focus:outline-none"
             />
             {categoryTouched && !isCategoryNameValid && (
-              <p className="text-[11px] text-danger">
+              <p className="text-xs text-danger">
                 Nama kategori wajib diisi.
               </p>
             )}
             {categoryTouched && isCategoryNameValid && duplicateCategory && (
-              <p className="text-[11px] text-danger">
+              <p className="text-xs text-danger">
                 Kategori dengan nama ini sudah ada.
               </p>
             )}
@@ -376,7 +376,7 @@ export function CustomCategoriesPage() {
             );
             return (
               <div key={kind.value} className="space-y-1">
-                <h3 className="px-1 text-[10px] font-bold uppercase tracking-wide text-neutral-muted">
+                <h3 className="px-1 text-xs font-bold uppercase tracking-wide text-neutral-muted">
                   {kind.label} ({group.length})
                 </h3>
                 {group.length === 0 ? (
@@ -399,7 +399,7 @@ export function CustomCategoriesPage() {
                             <p className="truncate text-xs font-medium text-neutral-dark">
                               {category.name}
                             </p>
-                            <p className="text-[10px] text-neutral-muted">
+                            <p className="text-xs text-neutral-muted">
                               {transactionsLoading
                                 ? "Memeriksa transaksi..."
                                 : `${transactionCount} transaksi`}

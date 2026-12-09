@@ -88,7 +88,7 @@ function BudgetUsageChart({ spent, limit }: { spent: number; limit: number }) {
         y="74"
         textAnchor="middle"
         className="fill-neutral-muted"
-        fontSize="9"
+        fontSize="12"
       >
         terpakai
       </text>
@@ -271,7 +271,7 @@ export function BudgetPage() {
                   <button
                     type="button"
                     onClick={returnToCurrentMonth}
-                    className="text-[10px] font-semibold text-primary"
+                    className="text-xs font-semibold text-primary"
                   >
                     Kembali ke bulan saat ini
                   </button>
@@ -316,7 +316,7 @@ export function BudgetPage() {
                             ? "Mendekati batas budget"
                             : "Pemakaian masih aman"}
                     </p>
-                    <p className="text-[11px] text-neutral-muted">
+                    <p className="text-xs text-neutral-muted">
                       {remaining >= 0 ? "Sisa" : "Kelebihan"}{" "}
                       <span className="font-semibold text-neutral-dark">
                         {formatRupiah(Math.abs(remaining))}
@@ -339,7 +339,7 @@ export function BudgetPage() {
                   <h2 className="text-sm font-bold text-neutral-dark">
                     Batas budget total
                   </h2>
-                  <p className="mt-0.5 text-[11px] text-neutral-muted">
+                  <p className="mt-0.5 text-xs text-neutral-muted">
                     Setiap bulan berdiri sendiri; sisa budget tidak dibawa ke
                     bulan berikutnya.
                   </p>
@@ -360,7 +360,7 @@ export function BudgetPage() {
                     <h2 className="text-sm font-bold text-neutral-dark">
                       Batas per kategori
                     </h2>
-                    <p className="mt-0.5 text-[11px] text-neutral-muted">
+                    <p className="mt-0.5 text-xs text-neutral-muted">
                       Pemakaian tiap kategori dibandingkan dengan batasnya.
                     </p>
                   </div>
@@ -384,7 +384,7 @@ export function BudgetPage() {
                             <p className="truncate text-xs font-semibold text-neutral-dark">
                               {category?.name ?? "Kategori tidak tersedia"}
                             </p>
-                            <p className="mt-0.5 text-[10px] text-neutral-muted">
+                            <p className="mt-0.5 text-xs text-neutral-muted">
                               {formatRupiah(actual)} dari{" "}
                               {formatRupiah(item.limitAmount)}
                             </p>
@@ -395,7 +395,7 @@ export function BudgetPage() {
                         </div>
                         {(over || atLimit || near) && (
                           <p
-                            className={`mt-1 text-[10px] font-semibold ${
+                            className={`mt-1 text-xs font-semibold ${
                               over || atLimit ? "text-danger" : "text-amber-600"
                             }`}
                           >

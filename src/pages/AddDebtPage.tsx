@@ -713,7 +713,7 @@ export function AddDebtPage() {
             <h2 className="text-xs font-bold text-neutral-dark">
               Pencairan dan potongan awal
             </h2>
-            <p className="mt-1 text-[10px] leading-relaxed text-neutral-muted">
+            <p className="mt-1 text-xs leading-relaxed text-neutral-muted">
               Pokok tetap mengikuti kontrak. Potongan yang ditahan mengurangi
               dana masuk, bukan sisa kewajiban.
             </p>
@@ -726,7 +726,7 @@ export function AddDebtPage() {
             label="Dana bersih masuk ke dompet (opsional)"
             optional
           />
-          <p className="-mt-2 text-[10px] text-neutral-muted">
+          <p className="-mt-2 text-xs text-neutral-muted">
             {formatRupiah(Math.max(0, netDisbursement))} akan masuk jika dompet
             dipilih.
           </p>
@@ -734,7 +734,7 @@ export function AddDebtPage() {
           {fees.map((fee) => (
             <div key={fee.id} className="space-y-3 rounded-xl bg-bg p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-semibold text-neutral-dark">
+                <p className="text-xs font-semibold text-neutral-dark">
                   Rincian potongan
                 </p>
                 <button
@@ -789,7 +789,7 @@ export function AddDebtPage() {
                         walletId: value === "wallet" ? fee.walletId : "",
                       })
                     }
-                    className={`rounded-lg border px-2 py-2 text-[9px] font-semibold ${
+                    className={`rounded-lg border px-2 py-2 text-xs font-semibold ${
                       fee.settlement === value
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-border bg-surface text-neutral-muted"
@@ -813,20 +813,20 @@ export function AddDebtPage() {
           <button
             type="button"
             onClick={addFee}
-            className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-primary"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
           >
             <Plus className="h-3.5 w-3.5" />
             Tambah potongan / biaya awal
           </button>
 
           {withheldTotal >= amount && amount > 0 && (
-            <p className="text-[10px] text-danger" role="alert">
+            <p className="text-xs text-danger" role="alert">
               Total potongan yang ditahan harus lebih kecil dari nominal
               pinjaman.
             </p>
           )}
           {insufficientFeeWallet && (
-            <p className="text-[10px] text-danger" role="alert">
+            <p className="text-xs text-danger" role="alert">
               Saldo {insufficientFeeWallet.name} tidak cukup untuk membayar
               biaya awal.
             </p>
@@ -854,7 +854,7 @@ export function AddDebtPage() {
               <span className="block text-xs font-bold text-neutral-dark">
                 Pakai jadwal cicilan (opsional)
               </span>
-              <span className="block text-[10px] leading-relaxed text-neutral-muted">
+              <span className="block text-xs leading-relaxed text-neutral-muted">
                 Cocok untuk pinjaman aplikasi. Nominal setiap cicilan dapat
                 disesuaikan dengan tagihan.
               </span>
@@ -867,7 +867,7 @@ export function AddDebtPage() {
                 <div className="space-y-1">
                   <label
                     htmlFor="installment-count"
-                    className="block text-[10px] font-semibold text-neutral-dark"
+                    className="block text-xs font-semibold text-neutral-dark"
                   >
                     Jumlah cicilan
                   </label>
@@ -885,7 +885,7 @@ export function AddDebtPage() {
                 <div className="space-y-1">
                   <label
                     htmlFor="first-due-date"
-                    className="block text-[10px] font-semibold text-neutral-dark"
+                    className="block text-xs font-semibold text-neutral-dark"
                   >
                     Tagihan pertama
                   </label>
@@ -899,7 +899,7 @@ export function AddDebtPage() {
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-semibold text-neutral-dark">
+                <p className="text-xs font-semibold text-neutral-dark">
                   Frekuensi
                 </p>
                 <div className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1">
@@ -911,7 +911,7 @@ export function AddDebtPage() {
                         setFrequency(option.value);
                         setInstallmentDates({});
                       }}
-                      className={`rounded-lg px-2 py-2 text-[9px] font-semibold ${
+                      className={`rounded-lg px-2 py-2 text-xs font-semibold ${
                         frequency === option.value
                           ? "bg-primary text-white"
                           : "text-neutral-muted"
@@ -926,10 +926,10 @@ export function AddDebtPage() {
               {schedule.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-semibold text-neutral-dark">
+                    <p className="text-xs font-semibold text-neutral-dark">
                       Rincian tagihan
                     </p>
-                    <p className="text-[10px] font-semibold text-primary">
+                    <p className="text-xs font-semibold text-primary">
                       Total {formatRupiah(scheduledTotal)}
                     </p>
                   </div>
@@ -940,7 +940,7 @@ export function AddDebtPage() {
                     >
                       <label
                         htmlFor={`installment-date-${installment.sequence}`}
-                        className="text-[10px] text-neutral-muted"
+                        className="text-xs text-neutral-muted"
                       >
                         Cicilan {installment.sequence}
                       </label>
@@ -960,13 +960,13 @@ export function AddDebtPage() {
                             }));
                           }
                         }}
-                        className="w-full rounded-lg border border-border bg-bg px-2 py-2 text-[10px] text-neutral-dark"
+                        className="w-full rounded-lg border border-border bg-bg px-2 py-2 text-xs text-neutral-dark"
                       />
-                      <span className="text-[10px] text-neutral-muted">
+                      <span className="text-xs text-neutral-muted">
                         Nominal
                       </span>
                       <div className="flex items-center rounded-lg border border-border bg-bg px-2">
-                        <span className="mr-1 text-[9px] text-neutral-muted">
+                        <span className="mr-1 text-xs text-neutral-muted">
                           Rp
                         </span>
                         <input
@@ -977,20 +977,20 @@ export function AddDebtPage() {
                             })),
                           )}
                           aria-label={`Nominal cicilan ${installment.sequence}`}
-                          className="w-full bg-transparent py-2 text-[10px] text-neutral-dark focus:outline-none"
+                          className="w-full bg-transparent py-2 text-xs text-neutral-dark focus:outline-none"
                         />
                       </div>
                     </div>
                   ))}
                   {scheduledTotal < amount && (
-                    <p className="text-[10px] text-danger">
+                    <p className="text-xs text-danger">
                       Total jadwal tidak boleh kurang dari pokok kewajiban.
                       Sesuaikan nominal cicilan jika total kontrak termasuk
                       bunga.
                     </p>
                   )}
                   {scheduledTotal > amount && (
-                    <p className="text-[10px] text-neutral-muted">
+                    <p className="text-xs text-neutral-muted">
                       Selisih {formatRupiah(scheduledTotal - amount)} akan
                       dihitung sebagai bunga/biaya dalam jadwal.
                     </p>
@@ -998,7 +998,7 @@ export function AddDebtPage() {
                 </div>
               )}
               {installmentCount < 1 || installmentCount > 120 ? (
-                <p className="text-[10px] text-danger">
+                <p className="text-xs text-danger">
                   Jumlah cicilan harus antara 1 dan 120.
                 </p>
               ) : null}
@@ -1007,7 +1007,7 @@ export function AddDebtPage() {
             <div className="space-y-1">
               <label
                 htmlFor="debt-due-date"
-                className="block text-[10px] font-semibold text-neutral-dark"
+                className="block text-xs font-semibold text-neutral-dark"
               >
                 Jatuh tempo (opsional)
               </label>
@@ -1035,7 +1035,7 @@ export function AddDebtPage() {
               <span className="block text-xs font-bold text-neutral-dark">
                 Atur estimasi denda (opsional)
               </span>
-              <span className="block text-[10px] leading-relaxed text-neutral-muted">
+              <span className="block text-xs leading-relaxed text-neutral-muted">
                 Atur sesuai ketentuan pinjaman. Estimasi tidak menambah utang
                 sampai dikonfirmasi.
               </span>
@@ -1050,7 +1050,7 @@ export function AddDebtPage() {
                     key={option.value}
                     type="button"
                     onClick={() => setPenaltyKind(option.value)}
-                    className={`rounded-lg px-2 py-2 text-[9px] font-semibold ${
+                    className={`rounded-lg px-2 py-2 text-xs font-semibold ${
                       penaltyKind === option.value
                         ? "bg-primary text-white"
                         : "text-neutral-muted"
@@ -1065,7 +1065,7 @@ export function AddDebtPage() {
                 <div className="space-y-1">
                   <label
                     htmlFor="penalty-grace-days"
-                    className="block text-[10px] font-semibold text-neutral-dark"
+                    className="block text-xs font-semibold text-neutral-dark"
                   >
                     Masa tenggang (hari)
                   </label>
@@ -1081,7 +1081,7 @@ export function AddDebtPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[10px] font-semibold text-neutral-dark">
+                  <p className="text-xs font-semibold text-neutral-dark">
                     Aturan berlaku
                   </p>
                   <div className="grid grid-cols-1 gap-1">
@@ -1095,7 +1095,7 @@ export function AddDebtPage() {
                         key={value}
                         type="button"
                         onClick={() => setPenaltyScope(value)}
-                        className={`rounded-lg border px-2 py-1.5 text-[9px] font-semibold ${
+                        className={`rounded-lg border px-2 py-1.5 text-xs font-semibold ${
                           penaltyScope === value
                             ? "border-primary bg-primary/10 text-primary"
                             : "border-border text-neutral-muted"
@@ -1110,7 +1110,7 @@ export function AddDebtPage() {
 
               {penaltyKind === "fixed" && (
                 <div className="space-y-1">
-                  <label className="block text-[10px] font-semibold text-neutral-dark">
+                  <label className="block text-xs font-semibold text-neutral-dark">
                     Denda sekali
                   </label>
                   <div className="flex items-center rounded-xl border border-border bg-bg px-3">
@@ -1128,7 +1128,7 @@ export function AddDebtPage() {
               {penaltyKind === "daily" && (
                 <>
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-semibold text-neutral-dark">
+                    <label className="block text-xs font-semibold text-neutral-dark">
                       Denda per hari
                     </label>
                     <div className="flex items-center rounded-xl border border-border bg-bg px-3">
@@ -1144,7 +1144,7 @@ export function AddDebtPage() {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-[10px] font-semibold text-neutral-dark">
+                    <label className="block text-xs font-semibold text-neutral-dark">
                       Batas maksimum (opsional)
                     </label>
                     <div className="flex items-center rounded-xl border border-border bg-bg px-3">
@@ -1167,7 +1167,7 @@ export function AddDebtPage() {
 
               {penaltyKind === "tiered" && (
                 <div className="space-y-2">
-                  <p className="text-[10px] leading-relaxed text-neutral-muted">
+                  <p className="text-xs leading-relaxed text-neutral-muted">
                     Masukkan tambahan denda pada ambang hari keterlambatan,
                     misalnya hari ke-1 tambah Rp50.000 lalu hari ke-8 tambah
                     Rp30.000.
@@ -1178,7 +1178,7 @@ export function AddDebtPage() {
                       className="grid grid-cols-[1fr_1fr_auto] items-end gap-2"
                     >
                       <div className="space-y-1">
-                        <label className="block text-[9px] text-neutral-muted">
+                        <label className="block text-xs text-neutral-muted">
                           Mulai hari ke-
                         </label>
                         <input
@@ -1190,15 +1190,15 @@ export function AddDebtPage() {
                               afterDays: event.target.value.replace(/\D/g, ""),
                             })
                           }
-                          className="w-full rounded-lg border border-border bg-bg px-2 py-2 text-[10px] text-neutral-dark"
+                          className="w-full rounded-lg border border-border bg-bg px-2 py-2 text-xs text-neutral-dark"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="block text-[9px] text-neutral-muted">
+                        <label className="block text-xs text-neutral-muted">
                           Tambahan denda
                         </label>
                         <div className="flex items-center rounded-lg border border-border bg-bg px-2">
-                          <span className="mr-1 text-[9px] text-neutral-muted">
+                          <span className="mr-1 text-xs text-neutral-muted">
                             Rp
                           </span>
                           <input
@@ -1206,7 +1206,7 @@ export function AddDebtPage() {
                               updateTier(tier.id, { amount: value }),
                             )}
                             aria-label="Tambahan denda bertingkat"
-                            className="w-full bg-transparent py-2 text-[10px] text-neutral-dark"
+                            className="w-full bg-transparent py-2 text-xs text-neutral-dark"
                           />
                         </div>
                       </div>
@@ -1227,7 +1227,7 @@ export function AddDebtPage() {
                   <button
                     type="button"
                     onClick={addTier}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Tambah tingkat denda

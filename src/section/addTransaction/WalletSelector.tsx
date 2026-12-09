@@ -42,7 +42,7 @@ export function WalletSelector({
               <p className="truncate text-xs font-semibold text-text">
                 {activeWallet?.name ?? "Dompet tidak ditemukan"}
               </p>
-              <p className="text-[10px] text-neutral-muted">
+              <p className="text-xs text-neutral-muted">
                 Dipilih dari halaman Dompet
               </p>
             </div>
