@@ -59,11 +59,11 @@ export function RecentTransactionsSection({
           items.map((item) => {
             const isIncome = item.type === "income";
             const sign = isIncome ? "+" : "-";
-            const amountColor = isIncome ? "text-primary" : "text-neutral-dark";
+            const amountColor = isIncome ? "text-primary" : "text-danger";
             const note = item.note.trim();
             const iconBoxStyle = isIncome
               ? "bg-primary/12 text-primary"
-              : "bg-bg text-neutral-dark";
+              : "bg-danger/12 text-danger";
 
             const isCustom = customCategories.some(
               (c) =>

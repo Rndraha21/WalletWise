@@ -57,10 +57,11 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isIncome
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                        isIncome
                           ? "bg-primary/12 text-primary"
-                          : "bg-bg text-neutral-dark"
-                        }`}
+                          : "bg-danger/12 text-danger"
+                      }`}
                     >
                       {renderCategoryIcon(item.category, isIncome)}
                     </div>
@@ -79,8 +80,9 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
 
                   <div className="text-right shrink-0">
                     <p
-                      className={`text-xs font-bold tabular-nums ${isIncome ? "text-primary" : "text-neutral-dark"
-                        }`}
+                      className={`text-xs font-bold tabular-nums ${
+                        isIncome ? "text-primary" : "text-danger"
+                      }`}
                     >
                       {sign}
                       {formatRupiah(item.amount)}

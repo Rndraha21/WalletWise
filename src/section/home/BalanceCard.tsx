@@ -38,14 +38,21 @@ export function BalanceCardSection({
 
   return (
     <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-secondary via-primary to-primary-hover p-4 text-white shadow-card">
-      <div
+      {/* <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-10 -right-10 h-44 w-44 rounded-full bg-white/10"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-14 -right-16 h-32 w-32 rounded-full bg-neutral-dark/15"
-      />
+      /> */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-4 top-5 flex h-36 w-36 -rotate-12 items-center justify-center rounded-3xl p-3 opacity-85"
+      >
+        <img src="icon.png" alt="" className="h-full w-full object-contain" />
+      </div>
 
       <div className="relative z-10 space-y-4">
         <div className="flex items-center justify-between">

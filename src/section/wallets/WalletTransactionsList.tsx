@@ -90,6 +90,7 @@ export function WalletTransactionsList({
           {visibleTx.map((tx) => {
             const isIncome = tx.type === "income";
             const sign = isIncome ? "+" : "-";
+            const note = tx.note.trim();
             return (
               <button
                 key={tx.id}
@@ -101,10 +102,11 @@ export function WalletTransactionsList({
               >
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-xs font-semibold text-neutral-dark truncate">
-                    {tx.title}
+                    {note || tx.category}
                   </p>
                   <p className="text-xs text-neutral-muted truncate">
-                    {tx.category} • {formatReceiptDateTime(tx.createdAt)}
+                    {note && `${tx.category} • `}
+                    {formatReceiptDateTime(tx.createdAt)}
                   </p>
                 </div>
 
