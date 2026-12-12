@@ -8,13 +8,14 @@ import {
   ReceiptPercentIcon,
   ShoppingBagIcon,
   TruckIcon,
+  CakeIcon,
 } from "@heroicons/react/24/outline";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 
 type HeroIconComponent = typeof TruckIcon;
 
 const EXPENSE_DEFAULT_ICONS: Record<string, HeroIconComponent> = {
-  makanan: BanknotesIcon,
+  makanan: CakeIcon,
   transport: TruckIcon,
   belanja: ShoppingBagIcon,
   tagihan: ReceiptPercentIcon,

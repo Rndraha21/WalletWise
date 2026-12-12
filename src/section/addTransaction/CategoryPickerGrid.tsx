@@ -10,6 +10,7 @@ import {
   ReceiptPercentIcon,
   ShoppingBagIcon,
   TruckIcon,
+  CakeIcon,
 } from "@heroicons/react/24/outline";
 import {
   AcademicCapIcon as AcademicCapSolid,
@@ -22,6 +23,7 @@ import {
   ReceiptPercentIcon as ReceiptPercentSolid,
   ShoppingBagIcon as ShoppingBagSolid,
   TruckIcon as TruckSolid,
+  CakeIcon as CakeSolid,
 } from "@heroicons/react/24/solid";
 import type { CustomCategoryItem } from "../../utils/transactionFormType";
 import { DEFAULT_CATEGORY_IDS } from "../../utils/transactionCategories";
@@ -37,8 +39,8 @@ const EXPENSE_PRIMARY_7: PresetCategory[] = [
   {
     id: DEFAULT_CATEGORY_IDS.expense.food,
     label: "Makanan",
-    OutlineIcon: BanknotesIcon,
-    SolidIcon: BanknotesSolid,
+    OutlineIcon: CakeIcon,
+    SolidIcon: CakeSolid,
   },
   {
     id: DEFAULT_CATEGORY_IDS.expense.transport,

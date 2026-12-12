@@ -63,7 +63,7 @@ export function RecentTransactionsSection({
             const note = item.note.trim();
             const iconBoxStyle = isIncome
               ? "bg-primary/12 text-primary"
-              : "bg-danger/12 text-danger";
+              : "bg-neutral-dark/12 tex-neutral";
 
             const isCustom = customCategories.some(
               (c) =>

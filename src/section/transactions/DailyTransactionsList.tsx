@@ -60,7 +60,7 @@ export function DailyTransactionsList({ groups }: DailyTransactionsListProps) {
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         isIncome
                           ? "bg-primary/12 text-primary"
-                          : "bg-danger/12 text-danger"
+                          : "bg-neutral-dark/12 text-neutral"
                       }`}
                     >
                       {renderCategoryIcon(item.category, isIncome)}
