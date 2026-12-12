@@ -116,6 +116,32 @@ function allocatePayments(
   return allocation;
 }
 
+function getNextUnpaidInstallment(debt: DebtSummary) {
+  return [...debt.installments]
+    .sort(
+      (a, b) => a.dueDate.localeCompare(b.dueDate) || a.sequence - b.sequence,
+    )
+    .find(
+      (installment) =>
+        (debt.installmentPayments.get(installment.id) ?? 0) <
+        installment.amount,
+    );
+}
+
+function getInstallmentActionLabel(installment?: DebtInstallment) {
+  if (!installment) return "Bayar cicilan";
+
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const dueDate = installment.dueDate.slice(0, 10);
+
+  if (dueDate < today) return "Bayar cicilan tertunggak";
+  if (dueDate.slice(0, 7) === today.slice(0, 7)) {
+    return "Bayar cicilan bulan ini";
+  }
+  return "Bayar cicilan berikutnya";
+}
+
 function getOutstandingPoints(debts: DebtSummary[]): ChartPoint[] {
   const events: { time: number; amount: number }[] = [];
 
@@ -513,12 +539,17 @@ export function DebtsPage() {
   function openRepaymentForm(debt: DebtSummary) {
     setActionError("");
     setManualFee(null);
+    const nextInstallment = getNextUnpaidInstallment(debt);
+    const installmentBalance = nextInstallment
+      ? nextInstallment.amount -
+        (debt.installmentPayments.get(nextInstallment.id) ?? 0)
+      : 0;
     setRepayment((current) =>
       current?.debtId === debt.id
         ? null
         : {
             debtId: debt.id,
-            amount: 0,
+            amount: installmentBalance,
             walletId: wallets[0]?.id ?? "",
           },
     );
@@ -547,7 +578,7 @@ export function DebtsPage() {
       category: "Pembayaran Utang",
       categoryId: SYSTEM_CATEGORY_IDS.debtRepayment,
       paymentMethod: selectedWallet.name,
-      note: `Pembayaran utang: ${selectedDebt.title}`,
+      note: `${selectedDebt.title}`,
       createdAt: new Date().toISOString(),
       debtId: selectedDebt.id,
       debtMovementType: "repayment",
@@ -778,6 +809,9 @@ export function DebtsPage() {
             ) : (
               visibleDebts.map((debt) => {
                 const isPaid = debt.remaining === 0;
+                const nextInstallment = getNextUnpaidInstallment(debt);
+                const repaymentLabel =
+                  getInstallmentActionLabel(nextInstallment);
                 const isOverdue =
                   Boolean(debt.nextDueDate) &&
                   debt.nextDueDate! <
@@ -1120,7 +1154,7 @@ export function DebtsPage() {
                           onClick={() => openRepaymentForm(debt)}
                           className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-2.5 text-xs font-semibold text-primary hover:bg-primary/15"
                         >
-                          {isRepaying ? "Tutup pembayaran" : "Bayar cicilan"}
+                          {isRepaying ? "Tutup pembayaran" : repaymentLabel}
                         </button>
                       </div>
                     )}
@@ -1236,6 +1270,20 @@ export function DebtsPage() {
                               className="w-full bg-transparent py-2.5 text-xs text-neutral-dark focus:outline-none tabular-nums"
                             />
                           </div>
+                          {nextInstallment && (
+                            <p className="text-xs text-neutral-muted">
+                              {repaymentLabel}. Jatuh tempo{" "}
+                              {formatDate(nextInstallment.dueDate)}; sisa
+                              cicilan{" "}
+                              {formatRupiah(
+                                nextInstallment.amount -
+                                  (debt.installmentPayments.get(
+                                    nextInstallment.id,
+                                  ) ?? 0),
+                              )}
+                              .
+                            </p>
+                          )}
                           <p className="text-xs text-neutral-muted">
                             Maksimal {formatRupiah(debt.remaining)}. Pembayaran
                             otomatis dialokasikan ke tagihan tertua.

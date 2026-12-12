@@ -197,8 +197,7 @@ export function AddDebtPage() {
           .filter((item) => item.debtId === debtId)
           .sort((a, b) => a.sequence - b.sequence);
         const relatedFees = fees.filter(
-          (fee) =>
-            fee.debtId === debtId && fee.kind === "upfront_deduction",
+          (fee) => fee.debtId === debtId && fee.kind === "upfront_deduction",
         );
         const relatedTransactions = transactions.filter(
           (transaction) => transaction.debtId === debtId,
@@ -216,8 +215,7 @@ export function AddDebtPage() {
         setDueDate(debt.dueDate ?? "");
         setDisbursementWalletId(
           relatedTransactions.find(
-            (transaction) =>
-              transaction.debtMovementType === "disbursement",
+            (transaction) => transaction.debtMovementType === "disbursement",
           )?.walletId ?? "",
         );
         setFees(
@@ -225,8 +223,7 @@ export function AddDebtPage() {
             id: fee.id,
             title: fee.title,
             amount: fee.amount,
-            settlement:
-              fee.settlement === "wallet" ? "wallet" : "withheld",
+            settlement: fee.settlement === "wallet" ? "wallet" : "withheld",
             walletId:
               relatedTransactions.find(
                 (transaction) => transaction.debtFeeId === fee.id,
@@ -412,16 +409,18 @@ export function AddDebtPage() {
     !insufficientFeeWallet;
 
   function addFee() {
-    setFees((current) => [
-      ...current,
-      {
-        id: createId("debt-fee"),
-        title: "",
-        amount: 0,
-        settlement: "withheld",
-        walletId: "",
-      },
-    ]);
+    setFees((current) => {
+      if (current.length > 0) return current;
+      return [
+        {
+          id: createId("debt-fee"),
+          title: "",
+          amount: 0,
+          settlement: "withheld",
+          walletId: "",
+        },
+      ];
+    });
   }
 
   function updateFee(id: string, patch: Partial<FeeDraft>) {
@@ -524,8 +523,7 @@ export function AddDebtPage() {
 
     if (disbursementWallet && netDisbursement > 0) {
       const previousDisbursement = existingTransactions.find(
-        (transaction) =>
-          transaction.debtMovementType === "disbursement",
+        (transaction) => transaction.debtMovementType === "disbursement",
       );
       transactions.push({
         id: previousDisbursement?.id ?? createId("debt-disbursement"),
@@ -536,7 +534,7 @@ export function AddDebtPage() {
         category: "Pencairan Utang",
         categoryId: SYSTEM_CATEGORY_IDS.debtDisbursement,
         paymentMethod: disbursementWallet.name,
-        note: `Pencairan bersih dari pinjaman ${debt.title}`,
+        note: `Pencairan bersih dari ${debt.lender ? debt.lender : "peminjam"} untuk utang ${debt.title}`,
         createdAt: previousDisbursement?.createdAt ?? now,
         debtId: savedDebtId,
         debtMovementType: "disbursement",
@@ -810,14 +808,16 @@ export function AddDebtPage() {
             </div>
           ))}
 
-          <button
-            type="button"
-            onClick={addFee}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Tambah potongan / biaya awal
-          </button>
+          {fees.length === 0 && (
+            <button
+              type="button"
+              onClick={addFee}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Tambah potongan / biaya awal
+            </button>
+          )}
 
           {withheldTotal >= amount && amount > 0 && (
             <p className="text-xs text-danger" role="alert">
