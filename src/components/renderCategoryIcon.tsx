@@ -55,5 +55,5 @@ export function renderCategoryIcon(
     ? INCOME_DEFAULT_ICONS[key]
     : EXPENSE_DEFAULT_ICONS[key];
 
-  return Icon ? <Icon className="h-4 w-4" /> : fallback;
+  return Icon ? <Icon className="h-5 w-5" /> : fallback;
 }

@@ -84,7 +84,7 @@ export function RecentTransactionsSection({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-sm font-semibold ${iconBoxStyle}`}
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-semibold ${iconBoxStyle}`}
                   >
                     {renderCategoryIcon(item.category, isIncome, !isCustom)}
                   </div>
