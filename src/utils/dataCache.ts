@@ -60,6 +60,7 @@ export function invalidateDataCache() {
   transactionsCache = null;
   walletsCache = [];
   debtDataCache = null;
+  window.dispatchEvent(new Event("walletwise:data-invalidated"));
 }
 
 type WalletSummary = Awaited<ReturnType<typeof getWalletsWithSummary>>;

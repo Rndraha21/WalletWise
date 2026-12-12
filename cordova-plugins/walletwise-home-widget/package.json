@@ -1,0 +1,12 @@
+{
+  "name": "cordova-plugin-walletwise-home-widget",
+  "version": "1.0.0",
+  "description": "Native Android home screen widget for WalletWise",
+  "cordova": {
+    "id": "cordova-plugin-walletwise-home-widget",
+    "platforms": [
+      "android"
+    ]
+  },
+  "license": "UNLICENSED"
+}

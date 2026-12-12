@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  id="cordova-plugin-walletwise-home-widget" version="1.0.0">
+  <name>WalletWiseHomeWidget</name>
+  <js-module src="www/walletwise-widget.js" name="WalletWiseWidget">
+    <clobbers target="window.WalletWiseWidget" />
+  </js-module>
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="WalletWiseWidget">
+        <param name="android-package" value="id.walletwise.cordova.widget.WalletWiseWidgetPlugin" />
+      </feature>
+    </config-file>
+    <config-file target="AndroidManifest.xml" parent="/manifest/application">
+      <receiver
+        android:name="id.walletwise.cordova.widget.WalletWiseWidgetProvider"
+        android:exported="true"
+        android:label="Wallet Wise">
+        <intent-filter>
+          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+          <action android:name="id.walletwise.cordova.widget.TOGGLE_VISIBILITY" />
+        </intent-filter>
+        <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/walletwise_widget_info" />
+      </receiver>
+      <activity
+        android:name="id.walletwise.cordova.widget.WalletWiseWidgetPickerActivity"
+        android:exported="false"
+        android:theme="@android:style/Theme.Material.Light.Dialog.Alert" />
+    </config-file>
+    <source-file src="src/android/WalletWiseWidgetPlugin.java"
+      target-dir="src/id/walletwise/cordova/widget" />
+    <source-file src="src/android/WalletWiseWidgetProvider.java"
+      target-dir="src/id/walletwise/cordova/widget" />
+    <source-file src="src/android/WalletWiseWidgetPickerActivity.java"
+      target-dir="src/id/walletwise/cordova/widget" />
+    <resource-file src="res/layout/walletwise_widget.xml"
+      target="res/layout/walletwise_widget.xml" />
+    <resource-file src="res/xml/walletwise_widget_info.xml"
+      target="res/xml/walletwise_widget_info.xml" />
+    <resource-file src="res/drawable/walletwise_widget_background.xml"
+      target="res/drawable/walletwise_widget_background.xml" />
+    <resource-file src="res/drawable/widget_eye.xml"
+      target="res/drawable/widget_eye.xml" />
+    <resource-file src="res/drawable/widget_eye_off.xml"
+      target="res/drawable/widget_eye_off.xml" />
+    <resource-file src="res/drawable/widget_pill_background.xml"
+      target="res/drawable/widget_pill_background.xml" />
+    <resource-file src="res/drawable/widget_stat_background.xml"
+      target="res/drawable/widget_stat_background.xml" />
+    <resource-file src="res/drawable/widget_button_light_background.xml"
+      target="res/drawable/widget_button_light_background.xml" />
+    <resource-file src="res/drawable/widget_button_tint_background.xml"
+      target="res/drawable/widget_button_tint_background.xml" />
+  </platform>
+</plugin>

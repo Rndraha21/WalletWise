@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <!-- Gradient halus TL -> BR. Ujung terang tetap lolos kontras WCAG AA (>4.5:1) dgn teks putih -->
+    <gradient
+        android:type="linear"
+        android:angle="315"
+        android:startColor="#07826F"
+        android:endColor="#066253" />
+    <!-- Garis tepi tipis biar card terasa "glass" dan kebaca di wallpaper terang -->
+    <stroke
+        android:width="1dp"
+        android:color="#1FFFFFFF" />
+    <corners android:radius="24dp" />
+</shape>

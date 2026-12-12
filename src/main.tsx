@@ -5,6 +5,10 @@ import App from "./App.tsx";
 import { initDatabase } from "./db/index.ts";
 import { restoreDailyReminderSchedule } from "./utils/dailyReminder.ts";
 import {
+  consumeWalletWidgetRoute,
+  syncWalletWidgetSummary,
+} from "./utils/walletWidget.ts";
+import {
   applyTheme,
   getThemeMode,
   initializeSystemBars,
@@ -41,9 +45,21 @@ document.addEventListener(
   "resume",
   () => {
     void initializeSystemBars();
+    void consumeWalletWidgetRoute().catch((error) => {
+      console.error("Gagal membuka halaman dari widget Wallet Wise:", error);
+    });
+    void syncWalletWidgetSummary().catch((error) => {
+      console.error("Gagal memperbarui widget Wallet Wise:", error);
+    });
   },
   false,
 );
+
+window.addEventListener("walletwise:data-invalidated", () => {
+  void syncWalletWidgetSummary().catch((error) => {
+    console.error("Gagal memperbarui widget Wallet Wise:", error);
+  });
+});
 
 async function bootstrap() {
   try {
@@ -53,6 +69,15 @@ async function bootstrap() {
   }
 
   await systemBarsReady;
+
+  try {
+    await consumeWalletWidgetRoute();
+  } catch (error) {
+    console.error("Gagal membuka halaman dari widget Wallet Wise:", error);
+  }
+  void syncWalletWidgetSummary().catch((error) => {
+    console.error("Gagal memperbarui widget Wallet Wise:", error);
+  });
 
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

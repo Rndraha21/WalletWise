@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   getAllTransactions,
   getUserProfile,
@@ -52,6 +52,7 @@ function saveSelectedWalletId(walletId: string) {
 
 export function WalletsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [wallets, setWallets] = useState<WalletSummaryItem[] | null>(() => {
     const cachedWallets = getCachedWallets();
     return cachedWallets.length > 0 ? cachedWallets : null;
@@ -71,6 +72,8 @@ export function WalletsPage() {
 
   useEffect(() => {
     let active = true;
+    const requestedWalletId =
+      new URLSearchParams(location.search).get("walletId") ?? "";
 
     Promise.all([getWalletsWithSummary(), getAllTransactions()])
       .then(([walletList, txList]) => {
@@ -80,9 +83,13 @@ export function WalletsPage() {
         setWallets(walletList);
         setTransactions(txList);
         const savedId = getSavedSelectedWalletId();
-        const nextId = walletList.some((wallet) => wallet.id === savedId)
-          ? savedId
-          : (walletList[0]?.id ?? "");
+        const nextId = walletList.some(
+          (wallet) => wallet.id === requestedWalletId,
+        )
+          ? requestedWalletId
+          : walletList.some((wallet) => wallet.id === savedId)
+            ? savedId
+            : (walletList[0]?.id ?? "");
         setSelectedWalletId(nextId);
         saveSelectedWalletId(nextId);
       })
@@ -91,7 +98,7 @@ export function WalletsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [location.search]);
 
   function handleSelectWallet(walletId: string) {
     setSelectedWalletId(walletId);
