@@ -26,7 +26,7 @@ interface StoredUpdateState {
 // https://localhost, bukan dari domain landing page.
 export const UPDATE_MANIFEST_URL =
   import.meta.env.VITE_UPDATE_MANIFEST_URL?.trim() ||
-  "https://landing-page-wallet-wise.vercel.app/updates/latest.json";
+  "https://lp-walletwise.vercel.app/updates/latest.json";
 
 export const APP_VERSION =
   typeof __APP_VERSION__ !== "undefined" ? __APP_VERSION__ : "dev";
