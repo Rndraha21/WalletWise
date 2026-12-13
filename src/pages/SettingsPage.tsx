@@ -576,7 +576,7 @@ export function SettingsPage() {
               className="border-t border-border/70 px-4 py-2.5 text-xs font-medium text-primary"
               role="status"
             >
-              Kamu sudah memakai versi terbaru.
+              Anda sudah menggunakkan versi terbaru.
             </p>
           )}
 
