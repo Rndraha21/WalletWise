@@ -16,6 +16,7 @@ import { AddDebtPage } from "./pages/AddDebtPage";
 import { BudgetPage } from "./pages/BudgetPage";
 import { AddBudgetPage } from "./pages/AddBudgetPage";
 import { CustomCategoriesPage } from "./pages/CustomCategoriesPage";
+import { AppUpdateGate } from "./components/AppUpdateSheet";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -41,42 +42,45 @@ export function App() {
   }
 
   return (
-    <HashRouter>
-      <ScrollToTop />
-      <Routes>
-        <Route element={<MobileLayout />}>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                profile={profile ?? { name: "Kamu", avatar: null }}
-                runTour={isTourActive}
-                onFinishTour={finishOnboardingTour}
-              />
-            }
-          />
-          <Route path="/receipt/:id" element={<ReceiptPage />} />
-          <Route path="/detail/:walletId" element={<WalletDetailPage />} />
-          <Route
-            path="/transactions"
-            element={<TransactionsPage profile={profile!} />}
-          />
-          <Route path="/add" element={<AddTransactionPage />} />
-          <Route path="/wallets" element={<WalletsPage />} />
-          <Route path="/budget" element={<BudgetPage />} />
-          <Route path="/budget/add" element={<AddBudgetPage />} />
-          <Route path="/add-wallet" element={<AddWalletPage />} />
-          <Route path="/debts" element={<DebtsPage />} />
-          <Route path="/debts/new" element={<AddDebtPage />} />
-          <Route path="/debts/:id/edit" element={<AddDebtPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route
-            path="/settings/categories"
-            element={<CustomCategoriesPage />}
-          />
-        </Route>
-      </Routes>
-    </HashRouter>
+    <>
+      <AppUpdateGate />
+      <HashRouter>
+        <ScrollToTop />
+        <Routes>
+          <Route element={<MobileLayout />}>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  profile={profile ?? { name: "Kamu", avatar: null }}
+                  runTour={isTourActive}
+                  onFinishTour={finishOnboardingTour}
+                />
+              }
+            />
+            <Route path="/receipt/:id" element={<ReceiptPage />} />
+            <Route path="/detail/:walletId" element={<WalletDetailPage />} />
+            <Route
+              path="/transactions"
+              element={<TransactionsPage profile={profile!} />}
+            />
+            <Route path="/add" element={<AddTransactionPage />} />
+            <Route path="/wallets" element={<WalletsPage />} />
+            <Route path="/budget" element={<BudgetPage />} />
+            <Route path="/budget/add" element={<AddBudgetPage />} />
+            <Route path="/add-wallet" element={<AddWalletPage />} />
+            <Route path="/debts" element={<DebtsPage />} />
+            <Route path="/debts/new" element={<AddDebtPage />} />
+            <Route path="/debts/:id/edit" element={<AddDebtPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route
+              path="/settings/categories"
+              element={<CustomCategoriesPage />}
+            />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </>
   );
 }
 

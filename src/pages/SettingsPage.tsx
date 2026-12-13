@@ -6,6 +6,7 @@ import {
   Check,
   ChevronRight,
   Palette,
+  RefreshCw,
   Tags,
 } from "lucide-react";
 import { getUserProfile, saveUserProfile, type UserProfile } from "../db";
@@ -22,6 +23,11 @@ import {
 } from "../utils/dailyReminder";
 import { compressImageToDataUrl } from "../utils/image";
 import { getThemeMode, saveThemeMode, type ThemeMode } from "../utils/theme";
+import {
+  APP_VERSION,
+  checkForAppUpdate,
+  publishAppUpdate,
+} from "../utils/appUpdate";
 import { USER_PROFILE_UPDATED_EVENT } from "../hooks/useOnboarding";
 import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { navigateBackOrFallback } from "../utils/navigation";
@@ -50,6 +56,10 @@ export function SettingsPage() {
     useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>(getThemeMode);
   const [isThemeDialogOpen, setIsThemeDialogOpen] = useState(false);
+  const [updateCheckState, setUpdateCheckState] = useState<
+    "idle" | "checking" | "latest" | "unsupported" | "error"
+  >("idle");
+  const [updateError, setUpdateError] = useState("");
 
   const isProfileNameValid = profileName.trim().length > 0;
   const hasUnsavedProfileChanges =
@@ -246,7 +256,10 @@ export function SettingsPage() {
             setExactAlarmPermissionRequired(false);
           }
         } catch (reminderError) {
-          console.error("Gagal memperbarui nama pengingat harian:", reminderError);
+          console.error(
+            "Gagal memperbarui nama pengingat harian:",
+            reminderError,
+          );
           setDailyReminderError(
             reminderError instanceof Error
               ? `Profil tersimpan, tetapi pengingat gagal diperbarui: ${reminderError.message}`
@@ -276,6 +289,40 @@ export function SettingsPage() {
   function handleConfirmLeave() {
     setShowCancelModal(false);
     navigateBackOrFallback(navigate, "/");
+  }
+
+  async function handleCheckUpdate() {
+    if (updateCheckState === "checking") return;
+
+    setUpdateCheckState("checking");
+    setUpdateError("");
+
+    const result = await checkForAppUpdate({ force: true });
+
+    if (result.status === "available") {
+      publishAppUpdate(result.update);
+      setUpdateCheckState("idle");
+      return;
+    }
+
+    if (result.status === "error" && result.update) {
+      publishAppUpdate(result.update);
+      setUpdateCheckState("idle");
+      return;
+    }
+
+    if (result.status === "unsupported") {
+      setUpdateCheckState("unsupported");
+      return;
+    }
+
+    if (result.status === "error") {
+      setUpdateError(result.message);
+      setUpdateCheckState("error");
+      return;
+    }
+
+    setUpdateCheckState("latest");
   }
 
   return (
@@ -489,6 +536,67 @@ export function SettingsPage() {
             </div>
             <ChevronRight className="h-5 w-5 shrink-0 text-neutral-muted" />
           </button>
+        </div>
+      </section>
+
+      <section className="space-y-2.5">
+        <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-primary">
+          Tentang
+        </h2>
+
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+          <button
+            type="button"
+            onClick={() => void handleCheckUpdate()}
+            disabled={updateCheckState === "checking"}
+            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-bg/60 disabled:cursor-wait disabled:opacity-80"
+          >
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+              <RefreshCw
+                className={`h-5 w-5 ${
+                  updateCheckState === "checking" ? "animate-spin" : ""
+                }`}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-neutral-dark">
+                Versi aplikasi
+              </h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-neutral-muted">
+                Wallet Wise v{APP_VERSION}
+              </p>
+            </div>
+            <span className="shrink-0 text-xs font-semibold text-primary">
+              {updateCheckState === "checking" ? "Memeriksa..." : "Cek update"}
+            </span>
+          </button>
+
+          {updateCheckState === "latest" && (
+            <p
+              className="border-t border-border/70 px-4 py-2.5 text-xs font-medium text-primary"
+              role="status"
+            >
+              Kamu sudah memakai versi terbaru.
+            </p>
+          )}
+
+          {updateCheckState === "unsupported" && (
+            <p
+              className="border-t border-border/70 px-4 py-2.5 text-xs font-medium text-neutral-muted"
+              role="status"
+            >
+              Pengecekan update tersedia di aplikasi Android.
+            </p>
+          )}
+
+          {updateCheckState === "error" && (
+            <p
+              className="border-t border-border/70 px-4 py-2.5 text-xs font-medium text-danger"
+              role="alert"
+            >
+              Gagal memeriksa update. {updateError}
+            </p>
+          )}
         </div>
       </section>
 
