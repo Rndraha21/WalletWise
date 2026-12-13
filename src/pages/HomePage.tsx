@@ -121,24 +121,24 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
       },
       ...(addButtonEl
         ? [
-          {
-            id: "add",
-            title: "Tambah Transaksi Baru",
-            description:
-              "Tekan tombol utama ini tiap kali ada pemasukan atau pengeluaran.",
-            target: addButtonEl,
-          },
-        ]
+            {
+              id: "add",
+              title: "Tambah Transaksi Baru",
+              description:
+                "Tekan tombol utama ini tiap kali ada pemasukan atau pengeluaran.",
+              target: addButtonEl,
+            },
+          ]
         : []),
       ...(navBarEl
         ? [
-          {
-            id: "nav",
-            title: "Menu Navigasi Bawah",
-            description: "Klik navigasi di bawah buat pindah halaman.",
-            target: navBarEl,
-          },
-        ]
+            {
+              id: "nav",
+              title: "Menu Navigasi Bawah",
+              description: "Klik navigasi di bawah buat pindah halaman.",
+              target: navBarEl,
+            },
+          ]
         : []),
     ].filter((item) => item.target !== null);
 
@@ -153,7 +153,10 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
     [transactions],
   );
   const cashflowTransactions = useMemo(
-    () => recentTransactions.filter((transaction) => !isDebtDisbursementMovement(transaction)),
+    () =>
+      recentTransactions.filter(
+        (transaction) => !isDebtDisbursementMovement(transaction),
+      ),
     [recentTransactions],
   );
 
@@ -184,10 +187,7 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
       </div>
 
       {/* Recent Transactions */}
-      <RecentTransactionsSection
-        transactions={recentTransactions}
-        limit={5}
-      />
+      <RecentTransactionsSection transactions={recentTransactions} limit={10} />
 
       <Link
         to="/add"
