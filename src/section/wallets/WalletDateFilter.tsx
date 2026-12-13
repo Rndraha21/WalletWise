@@ -203,7 +203,7 @@ export function WalletDateFilter({ value, onChange }: WalletDateFilterProps) {
 
   return (
     <>
-      <section className="flex sticky top-0 border-b border-border/60 -mt-4 bg-bg -mx-4 items-center justify-between gap-2 z-10 px-3 py-2">
+      <section className="flex sticky top-0 border-b border-border/60 -mt-4 bg-bg -mx-4 items-center justify-between gap-2 z-90 px-3 py-2">
         <button
           type="button"
           aria-label="Periode sebelumnya"
