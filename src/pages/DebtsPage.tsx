@@ -706,7 +706,16 @@ export function DebtsPage() {
 
   return (
     <div className="h-auto bg-bg space-y-4">
-      <PageBackHeader title="Utang" onBack={handleBackRequest} />
+      <PageBackHeader
+        title="Utang"
+        showBackButton={false}
+        onBack={handleBackRequest}
+      />
+
+      <div className="flex items-center justify-center gap-2 p-3 text-xs text-warning text-center">
+        Utang sebaiknya dihindari. Aplikasi ini hanya membantu Anda mengelola
+        utang agar lebih baik.
+      </div>
 
       {loadError && (
         <div className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-xs text-danger">

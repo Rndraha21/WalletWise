@@ -1,29 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Satu layout, dua mode (Semua Dompet / Dompet tertentu). Tinggi elemen DETERMINISTIK (dp, bukan sp)
+  supaya threshold di WalletWiseWidgetSizing.java akurat di semua HP.
+  HANYA kelas yang diizinkan RemoteViews (LinearLayout, FrameLayout, TextView, ImageView).
+  Jangan pakai <View>, <Space>, <ConstraintLayout>, dll -> widget jadi "Can't load widget".
+
+  Tinggi konten (dp), sama untuk kedua mode:
+    padding 12+12, header 36, caption 2+16, saldo 2+38  = 118  (inti, selalu tampil)
+    + stat (Pemasukan | Pengeluaran)  10+52              = 180
+    + baris aksi                       8+44              = 232
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/walletwise_widget_background"
     android:orientation="vertical"
-    android:paddingHorizontal="14dp"
-    android:paddingVertical="6dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp"
+    tools:ignore="SpUsage">
 
+    <!-- ===== HEADER MODE: SEMUA DOMPET ===== -->
     <LinearLayout
         android:id="@+id/widget_total_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="36dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widget_heading"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:maxLines="2"
-            android:text="TOTAL SALDO (SEMUA DOMPET)"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_selector"
@@ -35,100 +39,103 @@
             android:maxLines="1"
             android:text="Semua Dompet  ▾"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="16dp"
             android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/widget_visibility"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/widget_pill_background"
             android:contentDescription="Tampilkan atau sembunyikan nominal"
             android:padding="9dp"
             android:src="@drawable/widget_eye" />
     </LinearLayout>
 
+    <!-- ===== HEADER MODE: DOMPET TERTENTU ===== -->
     <LinearLayout
         android:id="@+id/widget_wallet_header"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="36dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/widget_wallet_selector"
             android:layout_width="0dp"
             android:layout_height="36dp"
             android:layout_weight="1"
-            android:orientation="horizontal">
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="Nama Dompet  ▾"
+            android:textColor="#FFFFFF"
+            android:textSize="16dp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/widget_wallet_selector"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="Nama Dompet  ▾"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
+        <!-- wrap_content + maxWidth: nama dompet dapat sisa ruang, nomor rekening nggak makan
+        separuh baris -->
         <LinearLayout
             android:id="@+id/widget_account_info"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:gravity="end|center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/widget_account_number"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:ellipsize="end"
-                android:gravity="end|center_vertical"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="middle"
+                android:fontFamily="monospace"
                 android:maxLines="1"
+                android:maxWidth="96dp"
                 android:text="000000000000"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:fontFamily="monospace" />
+                android:textColor="#E6FFFFFF"
+                android:textSize="12dp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <ImageView
             android:id="@+id/widget_wallet_visibility"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/widget_pill_background"
             android:contentDescription="Tampilkan atau sembunyikan nominal"
             android:padding="9dp"
             android:src="@drawable/widget_eye" />
     </LinearLayout>
 
+    <!-- ===== CAPTION + SALDO (dipakai bersama kedua mode, teks diisi provider) ===== -->
     <TextView
         android:id="@+id/widget_balance_caption"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="Saldo saat ini"
+        android:layout_height="16dp"
+        android:layout_marginTop="2dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Total saldo"
         android:textColor="#E6FFFFFF"
-        android:textSize="12sp"
-        android:visibility="gone" />
+        android:textSize="12dp" />
 
+    <!-- Tinggi tetap, angka panjang mengecil otomatis (nggak kepotong) -->
     <TextView
         android:id="@+id/widget_balance"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
+        android:layout_height="38dp"
+        android:layout_marginTop="2dp"
+        android:autoSizeMaxTextSize="30dp"
+        android:autoSizeMinTextSize="16dp"
+        android:autoSizeStepGranularity="1dp"
+        android:autoSizeTextType="uniform"
+        android:gravity="center_vertical"
         android:maxLines="1"
         android:text="Rp 0"
         android:textColor="#FFFFFF"
-        android:textSize="32sp"
         android:textStyle="bold" />
 
     <TextView
@@ -139,86 +146,166 @@
         android:gravity="center_vertical"
         android:text="Buka aplikasi untuk sinkron"
         android:textColor="#E6FFFFFF"
-        android:textSize="12sp"
+        android:textSize="12dp"
         android:visibility="gone" />
 
+    <!-- Spacer fleksibel (FrameLayout, BUKAN View): blok bawah selalu nempel ke dasar -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="8dp" />
+
+    <!-- ===== STAT: Pemasukan | Pengeluaran (satu baris) ===== -->
     <LinearLayout
         android:id="@+id/widget_summary_stats"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
         android:orientation="horizontal"
         android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/widget_income_card"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
-            android:layout_marginTop="12dp"
             android:background="@drawable/widget_stat_background"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:id="@+id/widget_income_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Pemasukan"
                 android:textColor="#D9FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="12dp" />
 
             <TextView
                 android:id="@+id/widget_income"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:ellipsize="end"
+                android:autoSizeMaxTextSize="14dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:text="+Rp 0"
+                android:text="Rp 0"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/widget_expense_card"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
-            android:layout_marginTop="12dp"
             android:background="@drawable/widget_stat_background"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:id="@+id/widget_expense_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Pengeluaran"
                 android:textColor="#D9FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="12dp" />
 
             <TextView
                 android:id="@+id/widget_expense"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:ellipsize="end"
+                android:autoSizeMaxTextSize="14dp"
+                android:autoSizeMinTextSize="10dp"
+                android:autoSizeStepGranularity="1dp"
+                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:text="-Rp 0"
+                android:text="Rp 0"
                 android:textColor="#FFFFFF"
-                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===== AKSI MODE SEMUA: tombol full width ===== -->
+    <TextView
+        android:id="@+id/widget_primary_action"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="8dp"
+        android:autoSizeMaxTextSize="14dp"
+        android:autoSizeMinTextSize="11dp"
+        android:autoSizeStepGranularity="1dp"
+        android:autoSizeTextType="uniform"
+        android:background="@drawable/widget_button_light_background"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingHorizontal="12dp"
+        android:text="+  Tambah Transaksi"
+        android:textColor="#066253"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- ===== AKSI MODE DOMPET: Tambah Transaksi | Detail ===== -->
+    <LinearLayout
+        android:id="@+id/widget_wallet_actions"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/widget_wallet_add"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="2"
+            android:autoSizeMaxTextSize="14dp"
+            android:autoSizeMinTextSize="11dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/widget_button_light_background"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:text="+  Tambah Transaksi"
+            android:textColor="#066253"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_wallet_detail"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="14dp"
+            android:autoSizeMinTextSize="11dp"
+            android:autoSizeStepGranularity="1dp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/widget_button_tint_background"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:text="Detail  ›"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/widget_summary_group"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
-    </LinearLayout>
+        android:orientation="vertical" />
 
 </LinearLayout>

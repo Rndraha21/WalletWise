@@ -30,7 +30,7 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
     private static final String ACTION_TOGGLE_VISIBILITY
             = "id.walletwise.cordova.widget.TOGGLE_VISIBILITY";
     private static final String EXTRA_ROUTE = "walletwise_widget_route";
-    private static final String HIDDEN_AMOUNT = "••••••";
+    private static final String HIDDEN_AMOUNT = "Rp ••••••";
 
     @Override
     public void onUpdate(
@@ -99,7 +99,11 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
 
         int layoutId = resourceId(context, "walletwise_widget", "layout");
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutId);
-        applyResponsiveSpacing(context, manager, appWidgetId, views);
+        int heightDp = WalletWiseWidgetSizing.heightDp(
+                context, manager.getAppWidgetOptions(appWidgetId));
+        Log.d(TAG, "widget " + appWidgetId + " heightDp=" + heightDp);
+        boolean showStats = WalletWiseWidgetSizing.showStats(heightDp);
+        boolean showActions = WalletWiseWidgetSizing.showActions(heightDp);
 
         if (rawSummary == null) {
             showNotReady(context, views);
@@ -128,16 +132,17 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(
                     resourceId(context, "widget_balance_caption", "id"), View.VISIBLE);
             views.setViewVisibility(
-                    resourceId(context, "widget_heading", "id"),
-                    selectedWallet == null ? View.GONE : View.VISIBLE);
-            views.setViewVisibility(
                     resourceId(context, "widget_summary_group", "id"),
                     selectedWallet == null ? View.VISIBLE : View.GONE);
             views.setViewVisibility(
-                    resourceId(context, "widget_summary_stats", "id"), View.VISIBLE);
+                    resourceId(context, "widget_summary_stats", "id"),
+                    showStats ? View.VISIBLE : View.GONE);
             views.setViewVisibility(
                     resourceId(context, "widget_wallet_actions", "id"),
-                    selectedWallet == null ? View.GONE : View.VISIBLE);
+                    selectedWallet != null && showActions ? View.VISIBLE : View.GONE);
+            views.setViewVisibility(
+                    resourceId(context, "widget_primary_action", "id"),
+                    selectedWallet == null && showActions ? View.VISIBLE : View.GONE);
             setText(context, views, "widget_income_label", "Pemasukan");
             setText(context, views, "widget_expense_label", "Pengeluaran");
 
@@ -155,13 +160,12 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
                     expense += wallet.optLong("expense");
                 }
 
-                setText(context, views, "widget_heading", "");
                 setText(context, views, "widget_balance_caption", "Total saldo");
                 setText(context, views, "widget_selector", "Semua Dompet  ▾");
                 setAmount(context, views, "widget_balance", balance, showAmounts);
                 setAmount(context, views, "widget_income", income, showAmounts);
                 setAmount(context, views, "widget_expense", expense, showAmounts);
-                setText(context, views, "widget_primary_action", "Tambah Transaksi");
+                setText(context, views, "widget_primary_action", "+  Tambah Transaksi");
                 setPendingIntent(context, views, appWidgetId,
                         "widget_primary_action", "/add", false);
                 setPendingIntent(context, views, appWidgetId, "widget_root", "/", false);
@@ -185,8 +189,6 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
                         : typeLabel + " " + walletName;
                 setText(context, views, "widget_wallet_selector",
                         selectorLabel + "  ▾");
-                setText(context, views, "widget_account_label",
-                        "bank".equals(walletType) ? "No. Rekening" : "No. HP");
                 if (showAccountNumber) {
                     setText(context, views, "widget_account_number", accountNumber);
                 }
@@ -200,7 +202,7 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
                         selectedWallet.optLong("income"), showAmounts);
                 setAmount(context, views, "widget_expense",
                         selectedWallet.optLong("expense"), showAmounts);
-                setText(context, views, "widget_wallet_add", "Tambah Transaksi");
+                setText(context, views, "widget_wallet_add", "+  Tambah Transaksi");
                 setText(context, views, "widget_wallet_detail", "Detail  ›");
                 setPendingIntent(context, views, appWidgetId, "widget_wallet_add",
                         "/add", false);
@@ -268,7 +270,6 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
     }
 
     private static void showNotReady(Context context, RemoteViews views) {
-        setText(context, views, "widget_heading", "Wallet Wise");
         views.setViewVisibility(
                 resourceId(context, "widget_total_header", "id"), View.VISIBLE);
         views.setViewVisibility(
@@ -286,49 +287,9 @@ public class WalletWiseWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(
                 resourceId(context, "widget_wallet_actions", "id"), View.GONE);
         views.setViewVisibility(
+                resourceId(context, "widget_primary_action", "id"), View.GONE);
+        views.setViewVisibility(
                 resourceId(context, "widget_not_ready", "id"), View.VISIBLE);
-    }
-
-    private static void applyResponsiveSpacing(
-            Context context,
-            AppWidgetManager manager,
-            int appWidgetId,
-            RemoteViews views
-    ) {
-        Bundle options = manager.getAppWidgetOptions(appWidgetId);
-        int availableHeight = options.getInt(
-                AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-        boolean compact = availableHeight < 225;
-        boolean expanded = availableHeight >= 245;
-        int rootVerticalPadding = dpToPx(
-                context, compact ? 6 : expanded ? 14 : 8);
-        int horizontalPadding = dpToPx(context, 14);
-        int cardHorizontalPadding = dpToPx(context, 8);
-        int cardVerticalPadding = dpToPx(
-                context, compact ? 7 : expanded ? 10 : 8);
-
-        views.setViewPadding(
-                resourceId(context, "widget_root", "id"),
-                horizontalPadding,
-                rootVerticalPadding,
-                horizontalPadding,
-                rootVerticalPadding);
-        views.setViewPadding(
-                resourceId(context, "widget_income_card", "id"),
-                cardHorizontalPadding,
-                cardVerticalPadding,
-                cardHorizontalPadding,
-                cardVerticalPadding);
-        views.setViewPadding(
-                resourceId(context, "widget_expense_card", "id"),
-                cardHorizontalPadding,
-                cardVerticalPadding,
-                cardHorizontalPadding,
-                cardVerticalPadding);
-    }
-
-    private static int dpToPx(Context context, int dp) {
-        return Math.round(dp * context.getResources().getDisplayMetrics().density);
     }
 
     private static void setAmount(

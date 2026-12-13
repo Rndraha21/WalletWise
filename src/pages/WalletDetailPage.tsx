@@ -553,10 +553,25 @@ export function WalletDetailPage() {
               <button
                 type="button"
                 disabled={deletingWallet}
-                onClick={handleDeleteWallet}
-                className="flex-1 rounded-xl bg-danger py-2.5 text-xs font-semibold text-white disabled:opacity-50"
+                onClick={() => {
+                  if (deleteWalletError) {
+                    setShowDeleteConfirmation(false);
+                    setDeleteWalletError("");
+                    return;
+                  }
+                  void handleDeleteWallet();
+                }}
+                className={`flex-1 rounded-xl py-2.5 text-xs font-semibold text-white disabled:opacity-50 ${
+                  deleteWalletError
+                    ? "bg-primary hover:bg-primary-hover"
+                    : "bg-danger"
+                }`}
               >
-                {deletingWallet ? "Menghapus..." : "Ya, Hapus"}
+                {deletingWallet
+                  ? "Menghapus..."
+                  : deleteWalletError
+                    ? "Oke"
+                    : "Ya, Hapus"}
               </button>
             </div>
           </div>

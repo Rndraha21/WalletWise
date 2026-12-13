@@ -36,6 +36,8 @@
       target-dir="src/id/walletwise/cordova/widget" />
     <source-file src="src/android/WalletWiseWidgetPickerActivity.java"
       target-dir="src/id/walletwise/cordova/widget" />
+    <source-file src="src/android/WalletWiseWidgetSizing.java"
+      target-dir="src/id/walletwise/cordova/widget" />
     <resource-file src="res/layout/walletwise_widget.xml"
       target="res/layout/walletwise_widget.xml" />
     <resource-file src="res/xml/walletwise_widget_info.xml"
