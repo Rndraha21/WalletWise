@@ -192,7 +192,9 @@ export function AddTransactionPage() {
   }
 
   // Add custom category
-  function handleAddCustomCategory(name: string): CustomCategoryItem | null {
+  async function handleAddCustomCategory(
+    name: string,
+  ): Promise<CustomCategoryItem | null> {
     const targetKind = kind === "income" ? "income" : "expense";
 
     const exists = customCategories.find(
@@ -211,7 +213,7 @@ export function AddTransactionPage() {
     const updated = [...customCategories, newCategory];
 
     try {
-      saveCustomCategories(updated);
+      await saveCustomCategories(updated);
       setCustomCategories(updated);
       return newCategory;
     } catch (error) {

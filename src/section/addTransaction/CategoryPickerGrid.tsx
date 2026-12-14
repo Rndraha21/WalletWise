@@ -130,7 +130,9 @@ interface CategoryPickerGridProps {
   selectedCategoryId: string | null;
   onSelectCategory: (category: CustomCategoryItem) => void;
   customCategories: CustomCategoryItem[];
-  onAddCustomCategory: (name: string) => CustomCategoryItem | null;
+  onAddCustomCategory: (
+    name: string,
+  ) => Promise<CustomCategoryItem | null>;
 }
 
 export function CategoryPickerGrid({
@@ -143,21 +145,28 @@ export function CategoryPickerGrid({
   const [expandedOthers, setExpandedOthers] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
+  const [creatingCategory, setCreatingCategory] = useState(false);
 
   const primarySeven =
     kind === "expense" ? EXPENSE_PRIMARY_7 : INCOME_PRIMARY_7;
   const filteredCustom = customCategories.filter((c) => c.kind === kind);
   const hasCustomCategories = filteredCustom.length > 0;
 
-  function handleCreateCategory() {
+  async function handleCreateCategory() {
     const trimmed = newCategoryName.trim();
-    if (!trimmed) return;
-    const category = onAddCustomCategory(trimmed);
-    if (!category) return;
-    onSelectCategory(category);
-    setNewCategoryName("");
-    setShowAddForm(false);
-    setExpandedOthers(true);
+    if (!trimmed || creatingCategory) return;
+
+    setCreatingCategory(true);
+    try {
+      const category = await onAddCustomCategory(trimmed);
+      if (!category) return;
+      onSelectCategory(category);
+      setNewCategoryName("");
+      setShowAddForm(false);
+      setExpandedOthers(true);
+    } finally {
+      setCreatingCategory(false);
+    }
   }
 
   return (
@@ -301,7 +310,7 @@ export function CategoryPickerGrid({
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault(); // cegah submit form transaksi di luar
-                handleCreateCategory();
+                void handleCreateCategory();
               }
             }}
             placeholder="Nama kategori baru..."
@@ -309,10 +318,11 @@ export function CategoryPickerGrid({
           />
           <button
             type="button"
-            onClick={handleCreateCategory}
-            className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-colors"
+            disabled={creatingCategory || !newCategoryName.trim()}
+            onClick={() => void handleCreateCategory()}
+            className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-semibold hover:bg-primary-hover transition-colors disabled:cursor-wait disabled:opacity-60"
           >
-            Simpan
+            {creatingCategory ? "Menyimpan..." : "Simpan"}
           </button>
         </div>
       )}

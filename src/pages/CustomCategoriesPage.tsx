@@ -62,6 +62,7 @@ export function CustomCategoriesPage() {
   const [transactionsLoading, setTransactionsLoading] = useState(true);
   const [transactionsError, setTransactionsError] = useState("");
   const [transactionRetry, setTransactionRetry] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const categoryStorageError = initialCategoryData.error;
@@ -148,7 +149,9 @@ export function CustomCategoriesPage() {
     setCategoryError("");
   }
 
-  function handleSaveCategory(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSaveCategory(
+    event: React.FormEvent<HTMLFormElement>,
+  ) {
     event.preventDefault();
     if (!isCategoryFormValid) {
       setCategoryTouched(true);
@@ -174,18 +177,21 @@ export function CustomCategoriesPage() {
           },
         ];
 
+    setSaving(true);
     try {
-      saveCustomCategories(updatedCategories);
+      await saveCustomCategories(updatedCategories);
       setCategories(updatedCategories);
       invalidateDataCache();
       resetCategoryForm();
     } catch (error) {
       console.error("Gagal menyimpan kategori kustom:", error);
       setCategoryError("Gagal menyimpan kategori. Coba lagi.");
+    } finally {
+      setSaving(false);
     }
   }
 
-  function handleDeleteCategory() {
+  async function handleDeleteCategory() {
     if (!categoryToDelete || deleting || transactionsLoading) return;
     const updatedCategories = categories.filter(
       (category) => category.id !== categoryToDelete.id,
@@ -194,7 +200,7 @@ export function CustomCategoriesPage() {
     setDeleting(true);
     setDeleteError("");
     try {
-      saveCustomCategories(updatedCategories);
+      await saveCustomCategories(updatedCategories);
       setCategories(updatedCategories);
       invalidateDataCache();
       if (editingCategoryId === categoryToDelete.id) resetCategoryForm();
@@ -352,18 +358,23 @@ export function CustomCategoriesPage() {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
+                disabled={saving}
                 onClick={resetCategoryForm}
-                className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-neutral-dark"
+                className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-neutral-dark disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                disabled={!isCategoryFormValid}
+                disabled={!isCategoryFormValid || saving}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
                 {!editingCategoryId && <Plus className="h-3.5 w-3.5" />}
-                {editingCategoryId ? "Simpan perubahan" : "Tambah kategori"}
+                {saving
+                  ? "Menyimpan..."
+                  : editingCategoryId
+                    ? "Simpan perubahan"
+                    : "Tambah kategori"}
               </button>
             </div>
           </form>
