@@ -119,3 +119,94 @@
     color: var(--neutral-dark);
   }
 }
+
+/* ========== Animasi struk keluar dari printer ========== */
+
+/* Kertas keluar dari mulut printer, bergerak per langkah seperti printer thermal */
+@keyframes receipt-print {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.receipt-print {
+  animation: receipt-print 2.4s steps(64, end) both;
+}
+
+/* LED berkedip selama mencetak (8 kali x 0.3 detik), lalu menyala tetap */
+@keyframes receipt-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.receipt-led {
+  animation: receipt-led 0.3s linear 8;
+}
+
+@keyframes receipt-success-spin {
+  from {
+    transform: rotate(0) scale(0.85);
+  }
+  80% {
+    transform: rotate(600deg) scale(1.05);
+  }
+  to {
+    transform: rotate(720deg) scale(1);
+  }
+}
+
+.receipt-success-spinner {
+  animation: receipt-success-spin 850ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes receipt-success-check {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.receipt-success-check {
+  animation: receipt-success-check 280ms ease-out 760ms both;
+}
+
+@keyframes receipt-success-copy {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.receipt-success-copy {
+  animation: receipt-success-copy 320ms ease-out 900ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt-print,
+  .receipt-led,
+  .receipt-success-spinner,
+  .receipt-success-check,
+  .receipt-success-copy {
+    animation: none;
+  }
+}

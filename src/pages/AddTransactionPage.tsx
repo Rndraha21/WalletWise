@@ -40,6 +40,9 @@ import {
   SYSTEM_CATEGORY_IDS,
 } from "../utils/transactionCategories";
 
+// Path halaman detail struk. SESUAIKAN dengan route yang lo pakai di router.
+const receiptPath = (id: string) => `/receipt/${id}`;
+
 function formatLocalDateInput(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -444,6 +447,7 @@ export function AddTransactionPage() {
         }
 
         invalidateDataCache();
+        // transfer menghasilkan 2 sampai 3 transaksi, jadi tetap ke daftar
         navigate(scopedWalletId ? "/wallets" : "/transactions", {
           replace: true,
         });
@@ -510,8 +514,25 @@ export function AddTransactionPage() {
       await insertTransaction(payload);
 
       invalidateDataCache();
+
+      // insertTransaction menghitung ulang amount dari subtotal item,
+      // jadi data yang dikirim ke halaman detail harus memakai nilai yang sama
+      const savedTransaction: Transaction = {
+        ...payload,
+        amount:
+          cleanItems.length > 0
+            ? cleanItems.reduce((sum, entry) => sum + entry.subtotal, 0)
+            : payload.amount,
+      };
+
+      // 1) ganti halaman Tambah dengan daftar, supaya tombol back dari detail
+      //    mendarat di daftar dan bukan di form
       navigate(scopedWalletId ? "/wallets" : "/transactions", {
         replace: true,
+      });
+      // 2) buka halaman detail struk di atasnya
+      navigate(receiptPath(savedTransaction.id), {
+        state: { transaction: savedTransaction, justCreated: true },
       });
     } catch (err) {
       console.error("Gagal menyimpan transaksi:", err);
@@ -661,7 +682,7 @@ export function AddTransactionPage() {
             isInsufficientBalance ||
             Boolean(
               scopedWalletId &&
-                !wallets.some((wallet) => wallet.id === scopedWalletId),
+              !wallets.some((wallet) => wallet.id === scopedWalletId),
             )
           }
           className="w-full py-3.5 rounded-2xl bg-primary text-white text-sm font-semibold shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors"

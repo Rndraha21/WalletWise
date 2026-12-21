@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, Pencil, Trash2 } from "lucide-react";
 import {
   deleteTransaction,
   getAllTransactions,
@@ -18,6 +18,7 @@ import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { invalidateDataCache } from "../utils/dataCache";
 import { getCustomCategories } from "../utils/customCategories";
 import { getTransactionCategoryId } from "../utils/transactionCategories";
+import { formatRupiah } from "../utils/transactionFormat";
 import {
   createReceiptItem,
   getReceiptCategoryForType,
@@ -31,6 +32,7 @@ import {
 
 interface LocationState {
   transaction?: Transaction;
+  justCreated?: boolean;
 }
 
 const EMPTY_EDIT_VALUES: ReceiptEditValues = {
@@ -67,6 +69,7 @@ export function ReceiptPage() {
   const [wallets, setWallets] = useState<WalletWithBalance[]>([]);
   const [walletsLoaded, setWalletsLoaded] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [shouldAnimateReceipt, setShouldAnimateReceipt] = useState(true);
   const [openDropdown, setOpenDropdown] = useState<
     "category" | "wallet" | null
   >(null);
@@ -77,6 +80,15 @@ export function ReceiptPage() {
   const [error, setError] = useState("");
   const [editValues, setEditValues] =
     useState<ReceiptEditValues>(EMPTY_EDIT_VALUES);
+  const [justCreated, setJustCreated] = useState(Boolean(state?.justCreated));
+
+  useEffect(() => {
+    if (!state?.justCreated) return;
+    navigate(location.pathname, {
+      replace: true,
+      state: { transaction: state.transaction },
+    });
+  }, [location.pathname, navigate, state?.justCreated, state?.transaction]);
 
   useEffect(() => {
     let active = true;
@@ -181,10 +193,12 @@ export function ReceiptPage() {
 
   function handleStartEdit() {
     if (!transaction) return;
+    setShouldAnimateReceipt(false);
     setEditValues(getReceiptEditValues(transaction));
     setOpenDropdown(null);
     setError("");
     setIsEditing(true);
+    setJustCreated(false);
   }
 
   function handleCancelEdit() {
@@ -356,37 +370,42 @@ export function ReceiptPage() {
 
   return (
     <div className="bg-bg space-y-4">
-      <PageBackHeader
-        title="Detail Struk"
-        onBack={handleBackRequest}
-        rightAction={
-          <div className="flex items-center gap-1.5">
-            {!isEditing && !transaction.debtId && (
-              <button
-                type="button"
-                onClick={handleStartEdit}
-                aria-label="Edit Transaksi"
-                className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-neutral-dark hover:bg-bg transition-colors"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit</span>
-              </button>
-            )}
-
-            {!transaction.debtId && (
-              <button
-                type="button"
-                onClick={() => setShowDeleteModal(true)}
-                aria-label="Hapus Transaksi"
-                className="inline-flex items-center gap-1 rounded-xl border border-danger/30 bg-danger/5 px-2.5 py-1.5 text-xs font-semibold text-danger hover:bg-danger/10 transition-colors"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Hapus</span>
-              </button>
-            )}
+      <PageBackHeader title="Detail Struk" onBack={handleBackRequest} />
+      {justCreated && !isEditing && (
+        <section
+          className="mx-auto w-full max-w-md py-2 text-center"
+          aria-label="Transaksi berhasil dicatat"
+        >
+          <div className="relative mx-auto mb-3 h-16 w-16">
+            <div className="receipt-success-spinner absolute inset-0 rounded-full border-4 border-primary/25 border-t-primary" />
+            <Check
+              aria-hidden="true"
+              className="receipt-success-check absolute inset-0 m-auto h-9 w-9 text-primary"
+              strokeWidth={3.5}
+            />
           </div>
-        }
-      />
+          <div className="receipt-success-copy space-y-0.5">
+            <p className="text-xl font-bold text-neutral-dark">
+              {transaction.type === "income"
+                ? "Pemasukan tercatat"
+                : "Pengeluaran tercatat"}
+            </p>
+            <p className="truncate text-sm text-neutral-muted">
+              {transaction.title}
+            </p>
+            <p
+              className={`text-base font-bold tabular-nums ${
+                transaction.type === "income"
+                  ? "text-primary"
+                  : "text-danger"
+              }`}
+            >
+              {transaction.type === "income" ? "+" : "−"}
+              {formatRupiah(transaction.amount)}
+            </p>
+          </div>
+        </section>
+      )}
 
       {transaction.debtId && !isEditing && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-neutral-dark">
@@ -455,7 +474,58 @@ export function ReceiptPage() {
           }
         />
       ) : (
-        <ReceiptPaper transaction={transaction} />
+        <div className="relative mx-auto w-full max-w-md">
+          {/* Mulut printer */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-3 top-0 z-20 h-4 rounded-full bg-gradient-to-b from-[#4b5250] via-[#262b2a] to-[#0d1110] shadow-[0_3px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
+          >
+            <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9)]" />
+            <span
+              className={`absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_6px_var(--primary)] ${
+                shouldAnimateReceipt ? "receipt-led" : ""
+              }`}
+            />
+          </div>
+
+          {/* Area kertas keluar (dipotong di bawah mulut printer) */}
+          <div className="relative mt-2 overflow-hidden px-3 pb-4">
+            {/* Bayangan di bawah mulut printer */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-3 top-0 z-10"
+            >
+              <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
+            </div>
+
+            <div className={shouldAnimateReceipt ? "receipt-print" : undefined}>
+              <ReceiptPaper transaction={transaction} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!isEditing && !transaction.debtId && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[0_-8px_24px_rgba(15,46,40,0.08)] backdrop-blur">
+          <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={handleStartEdit}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+            >
+              <Pencil className="h-4 w-4" />
+              Edit
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowDeleteModal(true)}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
+            >
+              <Trash2 className="h-4 w-4" />
+              Hapus
+            </button>
+          </div>
+        </div>
       )}
 
       <DeleteTransactionModal
