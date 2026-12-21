@@ -27,7 +27,6 @@ export function WalletWiseHub() {
           <h2 className="text-lg font-bold text-primary mb-1.5">Wallet Wise</h2>
         </div>
 
-        {/* 6 Ikon Satelit di Sekelilingnya */}
         {satellites.map((item, index) => {
           const IconComponent = item.icon;
           return (

@@ -378,11 +378,10 @@ export function SettingsPage() {
                 }}
                 onBlur={() => setProfileTouched(true)}
                 aria-invalid={profileTouched && !isProfileNameValid}
-                className={`mt-1 w-full border-0 border-b bg-transparent px-0 py-1 text-sm font-semibold text-neutral-dark focus:outline-none ${
-                  profileTouched && !isProfileNameValid
+                className={`mt-1 w-full border-0 border-b bg-transparent px-0 py-1 text-sm font-semibold text-neutral-dark focus:outline-none ${profileTouched && !isProfileNameValid
                     ? "border-danger"
                     : "border-border focus:border-primary"
-                }`}
+                  }`}
               />
               {profileTouched && !isProfileNameValid && (
                 <p className="mt-1 text-xs text-danger">
@@ -419,7 +418,12 @@ export function SettingsPage() {
           <div className="border-t border-border/70 p-3">
             <button
               type="submit"
-              disabled={profileLoading || profileSaving || !isProfileNameValid}
+              disabled={
+                profileLoading ||
+                profileSaving ||
+                !isProfileNameValid ||
+                !hasUnsavedProfileChanges
+              }
               className="w-full rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               {profileSaving ? "Menyimpan..." : "Simpan perubahan"}
@@ -448,16 +452,14 @@ export function SettingsPage() {
                 aria-checked={dailyReminder.enabled}
                 aria-label="Pengingat harian"
                 onClick={() => void handleDailyReminderToggle()}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-                  dailyReminder.enabled
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${dailyReminder.enabled
                     ? "bg-primary"
                     : "border border-border bg-bg"
-                }`}
+                  }`}
               >
                 <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
-                    dailyReminder.enabled ? "left-6" : "left-1"
-                  }`}
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${dailyReminder.enabled ? "left-6" : "left-1"
+                    }`}
                 />
               </button>
             </div>
@@ -553,9 +555,8 @@ export function SettingsPage() {
           >
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
               <RefreshCw
-                className={`h-5 w-5 ${
-                  updateCheckState === "checking" ? "animate-spin" : ""
-                }`}
+                className={`h-5 w-5 ${updateCheckState === "checking" ? "animate-spin" : ""
+                  }`}
               />
             </div>
             <div className="min-w-0 flex-1">
