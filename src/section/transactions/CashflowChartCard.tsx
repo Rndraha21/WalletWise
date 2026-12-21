@@ -541,6 +541,7 @@ export function CashflowChartCard({
                         >
                           <path
                             d={createPiePath(result.angle - 90, endAngle - 90)}
+                            className="focus:outline-none focus-visible:stroke-neutral-dark focus-visible:stroke-[4px]"
                             fill={slice.color}
                             stroke="var(--surface)"
                             strokeWidth="2"
