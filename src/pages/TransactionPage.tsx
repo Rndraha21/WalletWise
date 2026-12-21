@@ -26,7 +26,10 @@ import {
   TransactionFilterBar,
   type TransactionTypeFilter,
 } from "../section/transactions/TransactionFilterBar";
-import { CashflowChartCard } from "../section/transactions/CashflowChartCard";
+import {
+  CashflowChartCard,
+  type TransactionChartView,
+} from "../section/transactions/CashflowChartCard";
 import {
   DailyTransactionsList,
   type DayGroup,
@@ -45,6 +48,9 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>("all");
   const [selectedWalletId, setSelectedWalletId] = useState("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedPieCategory, setSelectedPieCategory] = useState("all");
+  const [chartView, setChartView] =
+    useState<TransactionChartView>("cashflow");
   const [dateFilter, setDateFilter] = useState<WalletDateFilterValue>(() => ({
     mode: "month",
     date: new Date(),
@@ -185,6 +191,7 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
       <WalletDateFilter value={dateFilter} onChange={setDateFilter} />
 
       <TransactionFilterBar
+        showTransactionFilters={chartView === "cashflow"}
         search={search}
         onSearchChange={setSearch}
         typeFilter={typeFilter}
@@ -199,15 +206,21 @@ export function TransactionsPage({ profile }: TransactionsPageProps) {
       />
 
       <CashflowChartCard
+        chartView={chartView}
+        onChartViewChange={setChartView}
         periodLabel={getPeriodLabel(dateFilter)}
         filter={dateFilter}
         transactions={periodTransactions}
         income={periodSummary.income}
         expense={periodSummary.expense}
         net={periodSummary.net}
+        selectedCategory={selectedPieCategory}
+        onCategorySelect={setSelectedPieCategory}
       />
 
-      <DailyTransactionsList groups={groupedByDay} />
+      {chartView === "cashflow" && (
+        <DailyTransactionsList groups={groupedByDay} />
+      )}
     </div>
   );
 }
