@@ -198,7 +198,6 @@ export function ReceiptPage() {
     setOpenDropdown(null);
     setError("");
     setIsEditing(true);
-    setJustCreated(false);
   }
 
   function handleCancelEdit() {
@@ -318,6 +317,7 @@ export function ReceiptPage() {
         ),
       );
       setIsEditing(false);
+      setJustCreated(false);
     } catch (err) {
       console.error("Gagal memperbarui transaksi:", err);
       setError("Gagal menyimpan perubahan. Coba lagi.");
@@ -395,9 +395,7 @@ export function ReceiptPage() {
             </p>
             <p
               className={`text-base font-bold tabular-nums ${
-                transaction.type === "income"
-                  ? "text-primary"
-                  : "text-danger"
+                transaction.type === "income" ? "text-primary" : "text-danger"
               }`}
             >
               {transaction.type === "income" ? "+" : "−"}
@@ -498,7 +496,15 @@ export function ReceiptPage() {
               <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
             </div>
 
-            <div className={shouldAnimateReceipt ? "receipt-print" : undefined}>
+            <div
+              className={
+                shouldAnimateReceipt
+                  ? justCreated
+                    ? "receipt-print"
+                    : "receipt-print-fast"
+                  : undefined
+              }
+            >
               <ReceiptPaper transaction={transaction} />
             </div>
           </div>
@@ -506,24 +512,39 @@ export function ReceiptPage() {
       )}
 
       {!isEditing && !transaction.debtId && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] shadow-[0_-8px_24px_rgba(15,46,40,0.08)] backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
           <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3">
             <button
               type="button"
               onClick={handleStartEdit}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors ${
+                justCreated
+                  ? "border border-border bg-bg text-neutral-dark hover:bg-surface"
+                  : "bg-primary text-white hover:bg-primary-hover"
+              }`}
             >
               <Pencil className="h-4 w-4" />
               Edit
             </button>
-            <button
-              type="button"
-              onClick={() => setShowDeleteModal(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
-            >
-              <Trash2 className="h-4 w-4" />
-              Hapus
-            </button>
+            {justCreated ? (
+              <button
+                type="button"
+                onClick={executeLeavePage}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+              >
+                <Check className="h-4 w-4" />
+                Selesai
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm font-semibold text-danger transition-colors hover:bg-danger/10"
+              >
+                <Trash2 className="h-4 w-4" />
+                Hapus
+              </button>
+            )}
           </div>
         </div>
       )}

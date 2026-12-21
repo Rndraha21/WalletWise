@@ -136,6 +136,10 @@
   animation: receipt-print 2.4s steps(64, end) both;
 }
 
+.receipt-print-fast {
+  animation: receipt-print 800ms steps(24, end) both;
+}
+
 /* LED berkedip selama mencetak (8 kali x 0.3 detik), lalu menyala tetap */
 @keyframes receipt-led {
   0%,
@@ -203,6 +207,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .receipt-print,
+  .receipt-print-fast,
   .receipt-led,
   .receipt-success-spinner,
   .receipt-success-check,

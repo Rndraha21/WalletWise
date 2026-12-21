@@ -571,7 +571,7 @@ export function AddTransactionPage() {
     <div className="h-auto bg-bg space-y-4">
       <PageBackHeader title="Catat Transaksi" onBack={handleBackRequest} />
 
-      <form onSubmit={handleSubmit} className="space-y-4 pb-8" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-4 pb-28" noValidate>
         {/* Transaction Type */}
         <TransactionTypeSelector kind={kind} onChange={handleKindChange} />
 
@@ -674,25 +674,27 @@ export function AddTransactionPage() {
         )}
 
         {/* Submit */}
-        <button
-          type="submit"
-          disabled={
-            submitting ||
-            amount <= 0 ||
-            isInsufficientBalance ||
-            Boolean(
-              scopedWalletId &&
-              !wallets.some((wallet) => wallet.id === scopedWalletId),
-            )
-          }
-          className="w-full py-3.5 rounded-2xl bg-primary text-white text-sm font-semibold shadow-sm hover:bg-primary-hover disabled:opacity-50 transition-colors"
-        >
-          {submitting
-            ? "Menyimpan..."
-            : isTransfer
-              ? "Simpan Transfer"
-              : "Simpan Transaksi"}
-        </button>
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
+          <button
+            type="submit"
+            disabled={
+              submitting ||
+              amount <= 0 ||
+              isInsufficientBalance ||
+              Boolean(
+                scopedWalletId &&
+                !wallets.some((wallet) => wallet.id === scopedWalletId),
+              )
+            }
+            className="mx-auto block w-full max-w-md rounded-2xl bg-primary py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
+          >
+            {submitting
+              ? "Menyimpan..."
+              : isTransfer
+                ? "Simpan Transfer"
+                : "Simpan Transaksi"}
+          </button>
+        </div>
       </form>
       <CancelTransactionModal
         open={showCancelModal}
