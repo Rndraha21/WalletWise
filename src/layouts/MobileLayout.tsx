@@ -1,61 +1,57 @@
-import type { ComponentType, SVGProps } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { IonIcon } from "@ionic/react";
 import {
-  ChartPieIcon as BudgetOutline,
-  HomeIcon as HomeOutline,
-  DocumentTextIcon as ReceiptOutline,
-  WalletIcon as WalletOutline,
-  BanknotesIcon as DebtOutline,
-} from "@heroicons/react/24/outline";
-import {
-  ChartPieIcon as BudgetSolid,
-  HomeIcon as HomeSolid,
-  DocumentTextIcon as ReceiptSolid,
-  WalletIcon as WalletSolid,
-  BanknotesIcon as DebtSolid,
-} from "@heroicons/react/24/solid";
+  cash,
+  cashOutline,
+  home,
+  homeOutline,
+  pieChart,
+  pieChartOutline,
+  receipt,
+  receiptOutline,
+  wallet,
+  walletOutline,
+} from "ionicons/icons";
 import { BackButtonHandler } from "../components/BackButtonHandler";
 import { useKeyboardOpen } from "../hooks/useKeyboardOpen";
-
-type HeroIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
 interface NavItem {
   to: string;
   label: string;
-  outlineIcon: HeroIcon;
-  solidIcon: HeroIcon;
+  outlineIcon: string;
+  solidIcon: string;
 }
 
 const navItems: NavItem[] = [
   {
     to: "/",
     label: "Beranda",
-    outlineIcon: HomeOutline,
-    solidIcon: HomeSolid,
+    outlineIcon: homeOutline,
+    solidIcon: home,
   },
   {
     to: "/transactions",
     label: "Transaksi",
-    outlineIcon: ReceiptOutline,
-    solidIcon: ReceiptSolid,
+    outlineIcon: receiptOutline,
+    solidIcon: receipt,
   },
   {
     to: "/budget",
     label: "Budget",
-    outlineIcon: BudgetOutline,
-    solidIcon: BudgetSolid,
+    outlineIcon: pieChartOutline,
+    solidIcon: pieChart,
   },
   {
     to: "/wallets",
     label: "Dompet",
-    outlineIcon: WalletOutline,
-    solidIcon: WalletSolid,
+    outlineIcon: walletOutline,
+    solidIcon: wallet,
   },
   {
     to: "/debts",
     label: "Utang",
-    outlineIcon: DebtOutline,
-    solidIcon: DebtSolid,
+    outlineIcon: cashOutline,
+    solidIcon: cash,
   },
 ];
 
@@ -113,9 +109,15 @@ export function MobileLayout() {
                       <div
                         className={`flex justify-center rounded-xl px-4 py-1 ${isActive ? "bg-primary/20" : ""}`}
                       >
-                        <ActiveIcon className="h-6 w-6" />
+                        <IonIcon
+                          icon={ActiveIcon}
+                          className="h-6 w-6"
+                          aria-hidden="true"
+                        />
                       </div>
-                      <span className="whitespace-nowrap">{item.label}</span>
+                      <span className="whitespace-nowrap text-[11px] font-medium">
+                        {item.label}
+                      </span>
                     </div>
                   );
                 }}
