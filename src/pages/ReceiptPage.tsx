@@ -472,43 +472,31 @@ export function ReceiptPage() {
           }
         />
       ) : (
-        <div className="relative mx-auto w-full max-w-md">
-          {/* Mulut printer */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-3 top-0 z-20 h-4 rounded-full bg-gradient-to-b from-[#4b5250] via-[#262b2a] to-[#0d1110] shadow-[0_3px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
-          >
-            <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9)]" />
-            <span
-              className={`absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_6px_var(--primary)] ${
-                shouldAnimateReceipt ? "receipt-led" : ""
-              }`}
-            />
-          </div>
-
-          {/* Area kertas keluar (dipotong di bawah mulut printer) */}
-          <div className="relative mt-2 overflow-hidden px-3 pb-4">
-            {/* Bayangan di bawah mulut printer */}
+        justCreated && shouldAnimateReceipt ? (
+          <div className="relative mx-auto w-full max-w-md">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 top-0 z-10"
+              className="absolute inset-x-3 top-0 z-20 h-4 rounded-full bg-gradient-to-b from-[#4b5250] via-[#262b2a] to-[#0d1110] shadow-[0_3px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
             >
-              <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
+              <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9)]" />
+              <span className="receipt-led absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
             </div>
 
-            <div
-              className={
-                shouldAnimateReceipt
-                  ? justCreated
-                    ? "receipt-print"
-                    : "receipt-print-fast"
-                  : undefined
-              }
-            >
-              <ReceiptPaper transaction={transaction} />
+            <div className="relative mt-2 overflow-hidden px-3 pb-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-3 top-0 z-10"
+              >
+                <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
+              </div>
+              <div className="receipt-print">
+                <ReceiptPaper transaction={transaction} />
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <ReceiptPaper transaction={transaction} />
+        )
       )}
 
       {!isEditing && !transaction.debtId && (
