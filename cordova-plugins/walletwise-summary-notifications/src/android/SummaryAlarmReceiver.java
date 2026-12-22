@@ -13,6 +13,9 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 
 import java.io.File;
@@ -30,7 +33,7 @@ public class SummaryAlarmReceiver extends BroadcastReceiver {
     private static final String PREFERENCES = "walletwise_summary_notifications";
     private static final String ACTION_ALARM = "id.walletwise.cordova.summary.GENERATE";
     private static final String EXTRA_ROUTE = "walletwise_summary_route";
-    private static final String CHANNEL_ID = "walletwise_financial_summary_v1";
+    private static final String CHANNEL_ID = "walletwise_financial_summary_v2";
     private static final int ALARM_REQUEST_CODE = 741101;
     private static final int NOTIFICATION_ID = 741102;
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
@@ -257,12 +260,19 @@ public class SummaryAlarmReceiver extends BroadcastReceiver {
         NotificationManager manager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return;
+        Uri soundUri = getReminderSoundUri(context);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     "Ringkasan keuangan",
-                    NotificationManager.IMPORTANCE_DEFAULT);
+                    NotificationManager.IMPORTANCE_HIGH);
             channel.setDescription("Pemberitahuan saat ringkasan transaksi baru tersedia.");
+            channel.setSound(
+                    soundUri,
+                    new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build());
             manager.createNotificationChannel(channel);
         }
 
@@ -280,6 +290,9 @@ public class SummaryAlarmReceiver extends BroadcastReceiver {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(context, CHANNEL_ID)
                 : new Notification.Builder(context);
+        if (Build.VERSION.SDK_INT < 26) {
+            builder.setPriority(Notification.PRIORITY_HIGH).setSound(soundUri);
+        }
         Notification notification = builder
                 .setSmallIcon(icon == 0 ? android.R.drawable.ic_dialog_info : icon)
                 .setContentTitle("Ringkasan keuangan")
@@ -288,6 +301,19 @@ public class SummaryAlarmReceiver extends BroadcastReceiver {
                 .setContentIntent(contentIntent)
                 .build();
         manager.notify(NOTIFICATION_ID, notification);
+    }
+
+    private static Uri getReminderSoundUri(Context context) {
+        int soundResource = context.getResources().getIdentifier(
+                "reminder", "raw", context.getPackageName());
+        if (soundResource == 0) {
+            android.util.Log.e(
+                    "WalletWiseSummary",
+                    "File suara res/raw/reminder.wav tidak ditemukan; menggunakan suara notifikasi default.");
+            return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        }
+        return Uri.parse(
+                "android.resource://" + context.getPackageName() + "/" + soundResource);
     }
 
     private static PendingIntent alarmPendingIntent(Context context) {
