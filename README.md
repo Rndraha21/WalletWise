@@ -7,6 +7,21 @@ Currently, two official plugins are available:
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
 - [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
+## Android financial summary notifications
+
+The summary schedule and history are handled by the native Android plugin in
+`cordova-plugins/walletwise-summary-notifications`. From the sibling Cordova
+wrapper directory, register the local plugin and rebuild:
+
+```sh
+cordova plugin add ../WalletWise/cordova-plugins/walletwise-summary-notifications --save
+cordova build android
+```
+
+The daily reminder is separate and remains unchanged. Android can delay or
+skip alarms when the app is force-stopped or notification/alarm permissions are
+disabled; the app catches up on missed summary periods the next time it runs.
+
 ## React Compiler
 
 The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).

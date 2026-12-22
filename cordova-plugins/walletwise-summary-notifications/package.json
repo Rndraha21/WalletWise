@@ -1,0 +1,12 @@
+{
+  "name": "cordova-plugin-walletwise-summary-notifications",
+  "version": "1.0.0",
+  "description": "Native Android summary history and scheduled notifications for WalletWise",
+  "cordova": {
+    "id": "cordova-plugin-walletwise-summary-notifications",
+    "platforms": [
+      "android"
+    ]
+  },
+  "license": "UNLICENSED"
+}

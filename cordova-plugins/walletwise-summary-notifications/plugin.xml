@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  id="cordova-plugin-walletwise-summary-notifications" version="1.0.0">
+  <name>WalletWiseSummaryNotifications</name>
+  <js-module src="www/walletwise-summary-notifications.js" name="WalletWiseSummaryNotifications">
+    <clobbers target="window.WalletWiseSummaryNotifications" />
+  </js-module>
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="WalletWiseSummaryNotifications">
+        <param name="android-package" value="id.walletwise.cordova.summaries.WalletWiseSummaryPlugin" />
+      </feature>
+    </config-file>
+    <config-file target="AndroidManifest.xml" parent="/manifest">
+      <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+      <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+      <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    </config-file>
+    <config-file target="AndroidManifest.xml" parent="/manifest/application">
+      <receiver
+        android:name="id.walletwise.cordova.summaries.SummaryAlarmReceiver"
+        android:exported="false" />
+      <receiver
+        android:name="id.walletwise.cordova.summaries.SummaryBootReceiver"
+        android:exported="true">
+        <intent-filter>
+          <action android:name="android.intent.action.BOOT_COMPLETED" />
+          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+          <action android:name="android.intent.action.TIME_SET" />
+          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+          <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+        </intent-filter>
+      </receiver>
+    </config-file>
+    <source-file src="src/android/WalletWiseSummaryPlugin.java"
+      target-dir="src/id/walletwise/cordova/summaries" />
+    <source-file src="src/android/SummaryAlarmReceiver.java"
+      target-dir="src/id/walletwise/cordova/summaries" />
+    <source-file src="src/android/SummaryBootReceiver.java"
+      target-dir="src/id/walletwise/cordova/summaries" />
+  </platform>
+</plugin>

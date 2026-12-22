@@ -25,6 +25,10 @@ import {
   isDebtDisbursementMovement,
   isWalletTransferMovement,
 } from "../utils/transactionFormat";
+import {
+  addTransactionSummariesUpdatedListener,
+} from "../utils/summaryNotifications";
+import { getUnreadTransactionSummaryCount } from "../db/transactionSummaries";
 
 interface HomePageProps {
   profile: UserProfile;
@@ -45,6 +49,7 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
   );
 
   const [steps, setSteps] = useState<QuickTourStep[]>([]);
+  const [unreadSummaryCount, setUnreadSummaryCount] = useState(0);
 
   const headerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -77,6 +82,29 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const refreshUnreadCount = () => {
+      void getUnreadTransactionSummaryCount()
+        .then((count) => {
+          if (active) setUnreadSummaryCount(count);
+        })
+        .catch((error) => {
+          console.error("Gagal memuat indikator ringkasan belum dibaca:", error);
+        });
+    };
+
+    refreshUnreadCount();
+    const removeListener =
+      addTransactionSummariesUpdatedListener(refreshUnreadCount);
+    document.addEventListener("resume", refreshUnreadCount, false);
+    return () => {
+      active = false;
+      removeListener();
+      document.removeEventListener("resume", refreshUnreadCount, false);
+    };
+  }, []);
+
   // Konfigurasi Quick Tour
   useEffect(() => {
     if (!runTour) return;
@@ -87,6 +115,10 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
 
     const settingsButtonEl = document.querySelector<HTMLElement>(
       '[aria-label="Buka pengaturan"]',
+    );
+
+    const notificationsButtonEl = document.querySelector<HTMLElement>(
+      '[data-tour="notifications-btn"]',
     );
 
     const navBarEl = document.querySelector<HTMLElement>(
@@ -109,6 +141,17 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
               description:
                 "Tekan avatar di kanan atas untuk membuka halaman pengaturan.",
               target: settingsButtonEl,
+            },
+          ]
+        : []),
+      ...(notificationsButtonEl
+        ? [
+            {
+              id: "notifications",
+              title: "Riwayat Notifikasi",
+              description:
+                "Tekan ikon bel untuk melihat ringkasan keuangan dan notifikasi yang belum dibaca.",
+              target: notificationsButtonEl,
             },
           ]
         : []),
@@ -173,8 +216,15 @@ export function HomePage({ profile, runTour, onFinishTour }: HomePageProps) {
   return (
     <div className="flex flex-col">
       {/* Header */}
-      <div ref={headerRef}>
-        <HeaderSection name={profile.name} avatar={profile.avatar} />
+      <div
+        ref={headerRef}
+        className="sticky top-0 z-40 -mx-4 -mt-4 mb-8 border-b border-border/60 bg-bg px-4 py-2"
+      >
+        <HeaderSection
+          name={profile.name}
+          avatar={profile.avatar}
+          unreadSummaryCount={unreadSummaryCount}
+        />
       </div>
 
       {/* Balance Card */}

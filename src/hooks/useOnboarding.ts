@@ -1,11 +1,25 @@
 import { useEffect, useState } from "react";
 import { getUserProfile, type UserProfile } from "../db";
+import { APP_VERSION_CODE } from "../utils/appUpdate";
 
 export type { UserProfile };
 
 const ONBOARDING_KEY = "walletwise_onboarding_done";
 const PROFILE_KEY = "walletwise_profile";
+const HOME_TOUR_VERSION_KEY = "walletwise_home_tour_version_code";
 export const USER_PROFILE_UPDATED_EVENT = "walletwise-profile-updated";
+
+function shouldStartHomeTourForCurrentVersion() {
+  if (localStorage.getItem(ONBOARDING_KEY) !== "true") return false;
+
+  const savedVersionCode = localStorage.getItem(HOME_TOUR_VERSION_KEY);
+  if (savedVersionCode === null) return true;
+
+  const parsedVersionCode = Number(savedVersionCode);
+  return (
+    !Number.isFinite(parsedVersionCode) || APP_VERSION_CODE > parsedVersionCode
+  );
+}
 
 export function useOnboarding() {
   const [hasCompleted, setHasCompleted] = useState<boolean>(() => {
@@ -25,7 +39,9 @@ export function useOnboarding() {
     }
   });
 
-  const [isTourActive, setIsTourActive] = useState<boolean>(false);
+  const [isTourActive, setIsTourActive] = useState<boolean>(
+    shouldStartHomeTourForCurrentVersion,
+  );
 
   useEffect(() => {
     let active = true;
@@ -80,6 +96,7 @@ export function useOnboarding() {
 
   const finishOnboardingTour = () => {
     localStorage.setItem(ONBOARDING_KEY, "true");
+    localStorage.setItem(HOME_TOUR_VERSION_KEY, String(APP_VERSION_CODE));
     setIsTourActive(false);
     setHasCompleted(true);
   };

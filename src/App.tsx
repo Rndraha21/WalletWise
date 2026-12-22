@@ -17,6 +17,8 @@ import { BudgetPage } from "./pages/BudgetPage";
 import { AddBudgetPage } from "./pages/AddBudgetPage";
 import { CustomCategoriesPage } from "./pages/CustomCategoriesPage";
 import { AppUpdateGate } from "./components/AppUpdateSheet";
+import { TransactionSummaryHistoryPage } from "./pages/TransactionSummaryHistoryPage";
+import { TransactionSummaryDetailPage } from "./pages/TransactionSummaryDetailPage";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -59,6 +61,14 @@ export function App() {
               }
             />
             <Route path="/receipt/:id" element={<ReceiptPage />} />
+            <Route
+              path="/notifications"
+              element={<TransactionSummaryHistoryPage />}
+            />
+            <Route
+              path="/notifications/:id"
+              element={<TransactionSummaryDetailPage />}
+            />
             <Route path="/detail/:walletId" element={<WalletDetailPage />} />
             <Route
               path="/transactions"

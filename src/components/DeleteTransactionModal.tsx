@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import type { Transaction } from "../db";
 import {
   formatRupiah,
@@ -31,7 +32,7 @@ export function DeleteTransactionModal({
   const isDebtOriginationFee =
     transaction.debtMovementType === "origination_fee";
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
       role="dialog"
@@ -80,6 +81,7 @@ export function DeleteTransactionModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

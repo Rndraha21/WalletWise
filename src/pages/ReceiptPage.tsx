@@ -370,7 +370,7 @@ export function ReceiptPage() {
 
   return (
     <div className="bg-bg space-y-4">
-      <PageBackHeader title="Detail Struk" onBack={handleBackRequest} />
+      <PageBackHeader title="Detail transaksi" onBack={handleBackRequest} />
       {justCreated && !isEditing && (
         <section
           className="mx-auto w-full max-w-md py-2 text-center"
@@ -471,32 +471,30 @@ export function ReceiptPage() {
             updateEditValues((current) => ({ ...current, note }))
           }
         />
-      ) : (
-        justCreated && shouldAnimateReceipt ? (
-          <div className="relative mx-auto w-full max-w-md">
+      ) : justCreated && shouldAnimateReceipt ? (
+        <div className="relative mx-auto w-full max-w-md">
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-3 top-0 z-20 h-4 rounded-full bg-gradient-to-b from-[#4b5250] via-[#262b2a] to-[#0d1110] shadow-[0_3px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
+          >
+            <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9)]" />
+            <span className="receipt-led absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
+          </div>
+
+          <div className="relative mt-2 overflow-hidden px-3 pb-4">
             <div
               aria-hidden="true"
-              className="absolute inset-x-3 top-0 z-20 h-4 rounded-full bg-gradient-to-b from-[#4b5250] via-[#262b2a] to-[#0d1110] shadow-[0_3px_6px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.25)]"
+              className="pointer-events-none absolute inset-x-3 top-0 z-10"
             >
-              <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-black shadow-[inset_0_2px_3px_rgba(0,0,0,0.9)]" />
-              <span className="receipt-led absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
+              <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
             </div>
-
-            <div className="relative mt-2 overflow-hidden px-3 pb-4">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3 top-0 z-10"
-              >
-                <div className="mx-auto h-4 w-[88%] bg-gradient-to-b from-black/35 to-transparent" />
-              </div>
-              <div className="receipt-print">
-                <ReceiptPaper transaction={transaction} />
-              </div>
+            <div className="receipt-print">
+              <ReceiptPaper transaction={transaction} />
             </div>
           </div>
-        ) : (
-          <ReceiptPaper transaction={transaction} />
-        )
+        </div>
+      ) : (
+        <ReceiptPaper transaction={transaction} />
       )}
 
       {!isEditing && !transaction.debtId && (

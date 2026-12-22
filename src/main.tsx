@@ -9,6 +9,10 @@ import {
   syncWalletWidgetSummary,
 } from "./utils/walletWidget.ts";
 import {
+  consumeSummaryNotificationRoute,
+  syncSummaryNotifications,
+} from "./utils/summaryNotifications.ts";
+import {
   applyTheme,
   getThemeMode,
   initializeSystemBars,
@@ -51,6 +55,12 @@ document.addEventListener(
     void syncWalletWidgetSummary().catch((error) => {
       console.error("Gagal memperbarui widget Wallet Wise:", error);
     });
+    void syncSummaryNotifications().catch((error) => {
+      console.error("Gagal memperbarui ringkasan keuangan:", error);
+    });
+    void consumeSummaryNotificationRoute().catch((error) => {
+      console.error("Gagal membuka riwayat ringkasan:", error);
+    });
   },
   false,
 );
@@ -69,6 +79,18 @@ async function bootstrap() {
   }
 
   await systemBarsReady;
+
+  try {
+    await syncSummaryNotifications();
+  } catch (error) {
+    console.error("Gagal memperbarui ringkasan keuangan:", error);
+  }
+
+  try {
+    await consumeSummaryNotificationRoute();
+  } catch (error) {
+    console.error("Gagal membuka riwayat ringkasan:", error);
+  }
 
   try {
     await consumeWalletWidgetRoute();

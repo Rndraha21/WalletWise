@@ -66,6 +66,8 @@ export function MobileLayout() {
   const isDebtFormRoute = pathname === "/debts/new";
   const isBudgetFormRoute = pathname === "/budget/add";
   const isSettingsRoute = pathname.startsWith("/settings");
+  const isNotificationDetailRoute = pathname.startsWith("/notifications/");
+  const isNotificationRoute = pathname.startsWith("/notifications");
   const hideBottomBar =
     isAddRoute ||
     keyboardOpen ||
@@ -74,6 +76,8 @@ export function MobileLayout() {
     isAddWalletRoute ||
     isDebtFormRoute ||
     isSettingsRoute ||
+    isNotificationDetailRoute ||
+    isNotificationRoute ||
     isBudgetFormRoute;
 
   return (

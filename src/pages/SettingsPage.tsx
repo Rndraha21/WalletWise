@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   AlarmClock,
+  BellRing,
   Camera,
   Check,
+  ChevronDown,
   ChevronRight,
   Palette,
   RefreshCw,
@@ -31,8 +33,25 @@ import {
 import { USER_PROFILE_UPDATED_EVENT } from "../hooks/useOnboarding";
 import { useUnsavedBackGuard } from "../hooks/useUnvsavedBackGuardParams";
 import { navigateBackOrFallback } from "../utils/navigation";
+import {
+  configureSummaryNotifications,
+  getSummaryNotificationSettings,
+  openSummaryAlarmSettings,
+  openSummaryNotificationSettings,
+  requestSummaryNotificationPermission,
+  syncSummaryNotifications,
+  type SummaryNotificationSettings,
+} from "../utils/summaryNotifications";
 
 const DEFAULT_AVATAR = "./default-avatar.avif";
+const SUMMARY_CADENCE_OPTIONS: {
+  value: SummaryNotificationSettings["cadence"];
+  label: string;
+}[] = [
+  { value: "daily", label: "Harian" },
+  { value: "weekly", label: "Mingguan (Minggu)" },
+  { value: "monthly", label: "Bulanan (akhir bulan)" },
+];
 
 export function SettingsPage() {
   const navigate = useNavigate();
@@ -54,6 +73,24 @@ export function SettingsPage() {
   const [dailyReminderError, setDailyReminderError] = useState("");
   const [exactAlarmPermissionRequired, setExactAlarmPermissionRequired] =
     useState(false);
+  const [summarySettings, setSummarySettings] =
+    useState<SummaryNotificationSettings>({
+      enabled: false,
+      cadence: "weekly",
+      time: "20:00",
+    });
+  const [isSummaryCadenceOpen, setIsSummaryCadenceOpen] = useState(false);
+  const [summarySettingsLoading, setSummarySettingsLoading] = useState(true);
+  const [summarySettingsSaving, setSummarySettingsSaving] = useState(false);
+  const [summarySettingsError, setSummarySettingsError] = useState("");
+  const [
+    summaryNotificationPermissionRequired,
+    setSummaryNotificationPermissionRequired,
+  ] = useState(false);
+  const [
+    summaryExactAlarmPermissionRequired,
+    setSummaryExactAlarmPermissionRequired,
+  ] = useState(false);
   const [themeMode, setThemeMode] = useState<ThemeMode>(getThemeMode);
   const [isThemeDialogOpen, setIsThemeDialogOpen] = useState(false);
   const [updateCheckState, setUpdateCheckState] = useState<
@@ -61,7 +98,79 @@ export function SettingsPage() {
   >("idle");
   const [updateError, setUpdateError] = useState("");
 
+  useEffect(() => {
+    let active = true;
+    getSummaryNotificationSettings()
+      .then((settings) => {
+        if (active) setSummarySettings(settings);
+        if (settings.enabled) {
+          void syncSummaryNotifications()
+            .then((status) => {
+              if (!active || !status) return;
+              setSummaryExactAlarmPermissionRequired(
+                !status.exactAlarmAvailable,
+              );
+              setSummaryNotificationPermissionRequired(
+                !status.notificationsEnabled,
+              );
+            })
+            .catch((error) => {
+              console.error("Gagal memeriksa jadwal ringkasan:", error);
+            });
+        }
+      })
+      .catch((error) => {
+        console.error("Gagal memuat pengaturan ringkasan:", error);
+        if (active) {
+          setSummarySettingsError(
+            error instanceof Error
+              ? error.message
+              : "Gagal memuat pengaturan ringkasan.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setSummarySettingsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const refreshSummaryScheduleStatus = () => {
+      void syncSummaryNotifications()
+        .then((status) => {
+          if (!active || !status) return;
+          setSummaryExactAlarmPermissionRequired(
+            summarySettings.enabled && !status.exactAlarmAvailable,
+          );
+          setSummaryNotificationPermissionRequired(
+            summarySettings.enabled && !status.notificationsEnabled,
+          );
+        })
+        .catch((error) => {
+          console.error("Gagal memeriksa status jadwal ringkasan:", error);
+        });
+    };
+
+    document.addEventListener("resume", refreshSummaryScheduleStatus, false);
+    return () => {
+      active = false;
+      document.removeEventListener(
+        "resume",
+        refreshSummaryScheduleStatus,
+        false,
+      );
+    };
+  }, [summarySettings.enabled]);
+
   const isProfileNameValid = profileName.trim().length > 0;
+  const selectedSummaryCadence =
+    SUMMARY_CADENCE_OPTIONS.find(
+      (option) => option.value === summarySettings.cadence,
+    )?.label ?? "Pilih frekuensi";
   const hasUnsavedProfileChanges =
     !profileLoading &&
     (profileName.trim() !== savedProfile.name ||
@@ -138,6 +247,64 @@ export function SettingsPage() {
         error instanceof Error
           ? error.message
           : "Gagal mengatur waktu pengingat harian.",
+      );
+    }
+  }
+
+  async function applySummarySettings(
+    nextSettings: SummaryNotificationSettings,
+  ) {
+    setSummarySettings(nextSettings);
+    setSummarySettingsSaving(true);
+    setSummarySettingsError("");
+    setSummaryNotificationPermissionRequired(false);
+    setSummaryExactAlarmPermissionRequired(false);
+
+    try {
+      if (nextSettings.enabled && !summarySettings.enabled) {
+        await requestSummaryNotificationPermission();
+      }
+      const status = await configureSummaryNotifications(nextSettings);
+      setSummaryNotificationPermissionRequired(
+        nextSettings.enabled && !status.notificationsEnabled,
+      );
+      setSummaryExactAlarmPermissionRequired(
+        nextSettings.enabled && !status.exactAlarmAvailable,
+      );
+    } catch (error) {
+      console.error("Gagal mengatur ringkasan keuangan:", error);
+      setSummarySettingsError(
+        error instanceof Error
+          ? error.message
+          : "Gagal mengatur ringkasan keuangan.",
+      );
+    } finally {
+      setSummarySettingsSaving(false);
+    }
+  }
+
+  async function handleOpenSummaryAlarmSettings() {
+    try {
+      await openSummaryAlarmSettings();
+    } catch (error) {
+      console.error("Gagal membuka pengaturan alarm ringkasan:", error);
+      setSummarySettingsError(
+        error instanceof Error
+          ? error.message
+          : "Gagal membuka pengaturan alarm.",
+      );
+    }
+  }
+
+  async function handleOpenSummaryNotificationSettings() {
+    try {
+      await openSummaryNotificationSettings();
+    } catch (error) {
+      console.error("Gagal membuka pengaturan notifikasi ringkasan:", error);
+      setSummarySettingsError(
+        error instanceof Error
+          ? error.message
+          : "Gagal membuka pengaturan notifikasi.",
       );
     }
   }
@@ -378,10 +545,11 @@ export function SettingsPage() {
                 }}
                 onBlur={() => setProfileTouched(true)}
                 aria-invalid={profileTouched && !isProfileNameValid}
-                className={`mt-1 w-full border-0 border-b bg-transparent px-0 py-1 text-sm font-semibold text-neutral-dark focus:outline-none ${profileTouched && !isProfileNameValid
+                className={`mt-1 w-full border-0 border-b bg-transparent px-0 py-1 text-sm font-semibold text-neutral-dark focus:outline-none ${
+                  profileTouched && !isProfileNameValid
                     ? "border-danger"
                     : "border-border focus:border-primary"
-                  }`}
+                }`}
               />
               {profileTouched && !isProfileNameValid && (
                 <p className="mt-1 text-xs text-danger">
@@ -441,6 +609,188 @@ export function SettingsPage() {
           <div className="border-b border-border/70">
             <div className="flex items-center gap-3 p-4">
               <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                <BellRing className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-neutral-dark">
+                  Ringkasan keuangan
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-neutral-muted">
+                  Buat riwayat transaksi{" "}
+                  {summarySettings.cadence === "daily"
+                    ? "harian"
+                    : summarySettings.cadence === "weekly"
+                      ? "mingguan"
+                      : "bulanan"}{" "}
+                  secara otomatis.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={summarySettings.enabled}
+                aria-label="Ringkasan keuangan"
+                disabled={summarySettingsLoading || summarySettingsSaving}
+                onClick={() =>
+                  void applySummarySettings({
+                    ...summarySettings,
+                    enabled: !summarySettings.enabled,
+                  })
+                }
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
+                  summarySettings.enabled
+                    ? "bg-primary"
+                    : "border border-border bg-bg"
+                }`}
+              >
+                <span
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                    summarySettings.enabled ? "left-6" : "left-1"
+                  }`}
+                />
+              </button>
+            </div>
+            {summarySettings.enabled && (
+              <div className="space-y-3 px-4 pb-4 pl-18">
+                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <label
+                    htmlFor="summary-cadence"
+                    className="text-xs text-neutral-muted"
+                  >
+                    Frekuensi ringkasan
+                  </label>
+                  <div className="relative w-full sm:w-auto sm:min-w-48 sm:max-w-[65%]">
+                    <button
+                      id="summary-cadence"
+                      type="button"
+                      aria-label="Frekuensi ringkasan"
+                      aria-haspopup="listbox"
+                      aria-expanded={isSummaryCadenceOpen}
+                      disabled={summarySettingsSaving}
+                      onClick={() =>
+                        setIsSummaryCadenceOpen((current) => !current)
+                      }
+                      className="flex w-full items-center justify-between gap-2 rounded-xl border border-border bg-bg px-3 py-2.5 text-left text-xs font-semibold text-neutral-dark focus:border-primary focus:outline-none disabled:opacity-50"
+                    >
+                      <span className="truncate">{selectedSummaryCadence}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform ${
+                          isSummaryCadenceOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isSummaryCadenceOpen && (
+                      <>
+                        <button
+                          type="button"
+                          aria-label="Tutup pilihan frekuensi"
+                          className="fixed inset-0 z-20 cursor-default"
+                          onClick={() => setIsSummaryCadenceOpen(false)}
+                        />
+                        <div
+                          role="listbox"
+                          aria-label="Frekuensi ringkasan"
+                          className="absolute right-0 z-30 mt-2 max-h-56 w-full overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-lg"
+                        >
+                          {SUMMARY_CADENCE_OPTIONS.map((option) => {
+                            const isSelected =
+                              summarySettings.cadence === option.value;
+                            return (
+                              <button
+                                key={option.value}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                onClick={() => {
+                                  setIsSummaryCadenceOpen(false);
+                                  if (!isSelected) {
+                                    void applySummarySettings({
+                                      ...summarySettings,
+                                      cadence: option.value,
+                                    });
+                                  }
+                                }}
+                                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+                                  isSelected
+                                    ? "bg-primary/12 text-primary"
+                                    : "text-neutral-dark hover:bg-bg"
+                                }`}
+                              >
+                                <span>{option.label}</span>
+                                {isSelected && (
+                                  <Check className="ml-2 h-3.5 w-3.5 shrink-0" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <label
+                    htmlFor="summary-time"
+                    className="text-xs text-neutral-muted"
+                  >
+                    Waktu ringkasan
+                  </label>
+                  <input
+                    id="summary-time"
+                    type="time"
+                    lang="id-ID"
+                    value={summarySettings.time}
+                    disabled={summarySettingsSaving}
+                    onChange={(event) =>
+                      void applySummarySettings({
+                        ...summarySettings,
+                        time: event.currentTarget.value,
+                      })
+                    }
+                    className="rounded-lg border border-border bg-bg px-2.5 py-2 text-xs font-semibold text-primary focus:border-primary focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+            {summaryNotificationPermissionRequired && (
+              <div className="space-y-1 px-4 pb-3 pl-18">
+                <p className="text-xs text-danger" role="alert">
+                  Izin notifikasi belum aktif. Riwayat tetap dibuat, tetapi
+                  pengingat tidak akan tampil.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleOpenSummaryNotificationSettings()}
+                  className="text-xs font-semibold text-primary underline"
+                >
+                  Buka pengaturan notifikasi
+                </button>
+              </div>
+            )}
+            {summaryExactAlarmPermissionRequired && (
+              <div className="space-y-1 px-4 pb-3 pl-18">
+                <p className="text-xs text-danger" role="alert">
+                  Alarm tepat belum diizinkan; waktu ringkasan mungkin
+                  terlambat.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleOpenSummaryAlarmSettings()}
+                  className="text-xs font-semibold text-primary underline"
+                >
+                  Buka pengaturan Alarms & reminders
+                </button>
+              </div>
+            )}
+            {summarySettingsError && (
+              <p className="px-4 pb-3 text-xs text-danger" role="alert">
+                {summarySettingsError}
+              </p>
+            )}
+          </div>
+          <div className="border-b border-border/70">
+            <div className="flex items-center gap-3 p-4">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
                 <AlarmClock className="h-5 w-5" />
               </div>
               <h3 className="min-w-0 flex-1 text-sm font-semibold text-neutral-dark">
@@ -452,14 +802,16 @@ export function SettingsPage() {
                 aria-checked={dailyReminder.enabled}
                 aria-label="Pengingat harian"
                 onClick={() => void handleDailyReminderToggle()}
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${dailyReminder.enabled
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  dailyReminder.enabled
                     ? "bg-primary"
                     : "border border-border bg-bg"
-                  }`}
+                }`}
               >
                 <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${dailyReminder.enabled ? "left-6" : "left-1"
-                    }`}
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                    dailyReminder.enabled ? "left-6" : "left-1"
+                  }`}
                 />
               </button>
             </div>
@@ -555,8 +907,9 @@ export function SettingsPage() {
           >
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
               <RefreshCw
-                className={`h-5 w-5 ${updateCheckState === "checking" ? "animate-spin" : ""
-                  }`}
+                className={`h-5 w-5 ${
+                  updateCheckState === "checking" ? "animate-spin" : ""
+                }`}
               />
             </div>
             <div className="min-w-0 flex-1">
